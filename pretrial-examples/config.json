@@ -1,0 +1,111 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.4.4/src/parser/StudyConfigSchema.json",
+  "studyMetadata": {
+    "title": "Pretrial examples: E3 and A3 screens",
+    "version": "examples-1",
+    "authors": [
+      "[study authors]"
+    ],
+    "date": "2026-11-26",
+    "description": "Design preview, not for participants. One example case (Detain 70%, conflicting evidence, AI 70% Detain) shown as Control (E3 Low and A3 static card), E3 High and A3 Chat. Split decision layout (mouse tracking): Open case start, Release at the left / right end.",
+    "organizations": [
+      "[organization]"
+    ]
+  },
+  "uiConfig": {
+    "contactEmail": "[contact]",
+    "logoPath": "revisitAssets/revisitLogoSquare.svg",
+    "withProgressBar": false,
+    "withSidebar": false,
+    "showTitleBar": false,
+    "nextOnEnter": false,
+    "autoDownloadStudy": false,
+    "studyEndMsg": "End of the examples."
+  },
+  "baseComponents": {
+    "pretrial-trial": {
+      "type": "react-component",
+      "path": "pretrial-a1/assets/PretrialTrial.tsx",
+      "response": [
+        {
+          "id": "trial",
+          "prompt": "Decision",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true
+        },
+        {
+          "id": "trialData",
+          "prompt": "Trial data",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true,
+          "required": false
+        }
+      ]
+    }
+  },
+  "components": {
+    "control": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "caseId": "P14",
+        "aiMode": "present",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "e3-high": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "caseId": "P14",
+        "aiMode": "present",
+        "aiGroup": 1,
+        "aiDetainPct": 70,
+        "complexity": "high"
+      }
+    },
+    "a3-chat": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "caseId": "P14",
+        "aiMode": "present",
+        "aiGroup": 1,
+        "aiDetainPct": 70,
+        "modality": "chat"
+      }
+    },
+    "split-release-left": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "caseId": "P14",
+        "aiMode": "present",
+        "aiGroup": 1,
+        "aiDetainPct": 70,
+        "decisionLayout": "split",
+        "releaseSide": "left"
+      }
+    },
+    "split-release-right": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "caseId": "P14",
+        "aiMode": "present",
+        "aiGroup": 1,
+        "aiDetainPct": 70,
+        "decisionLayout": "split",
+        "releaseSide": "right"
+      }
+    }
+  },
+  "sequence": {
+    "order": "fixed",
+    "components": [
+      "control",
+      "e3-high",
+      "a3-chat",
+      "split-release-left",
+      "split-release-right"
+    ]
+  }
+}

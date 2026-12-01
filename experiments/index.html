@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pretrial experiments: preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy:#1f3453; --ink:#14233b; --ink2:#28374f; --muted:#53627a; --line:#dbe3ef; --bg:#f4f7fb; --blue:#2b64b8; --blueSoft:#e6effc; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:var(--navy); color:#fff; padding:14px clamp(16px,3vw,40px); display:flex; align-items:center; gap:14px; font-size:18px; font-weight:600; }
+    header .sep { width:1px; height:22px; background:rgba(255,255,255,.35); }
+    header .sub { font-weight:400; font-size:16px; }
+    main { max-width:1080px; margin:0 auto; padding:32px clamp(16px,3vw,40px) 56px; }
+    h1 { margin:0 0 8px; font-size:30px; }
+    .lead { margin:0; font-size:17px; line-height:1.55; color:var(--ink2); max-width:780px; }
+    .notes { margin:16px 0 0; padding:12px 16px; border-radius:8px; background:#fff4e6; color:#7a3e00; font-size:14.5px; line-height:1.5; }
+    .notes ul { margin:4px 0 0; padding-left:20px; }
+    section { margin-top:32px; }
+    h2 { font-size:14px; letter-spacing:.06em; text-transform:uppercase; color:var(--blue); margin:0 0 10px; }
+    .exp { display:grid; grid-template-columns:64px 1fr auto; gap:18px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:10px; }
+    .code { width:56px; height:56px; border-radius:10px; background:var(--blueSoft); color:var(--blue); font-weight:700; font-size:20px; display:flex; align-items:center; justify-content:center; }
+    h3 { margin:0; font-size:19px; }
+    .body p { margin:4px 0 10px; color:var(--muted); font-size:15px; line-height:1.45; }
+    .levels { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+    .chip { font-size:13.5px; padding:3px 10px; border-radius:999px; border:1px solid var(--line); color:var(--ink2); background:#fff; }
+    .chip.control { border-color:var(--blue); color:var(--blue); font-weight:600; }
+    .chip span { margin-left:6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+    .links { display:flex; flex-direction:column; gap:8px; min-width:190px; }
+    .btn { display:block; text-align:center; text-decoration:none; font-weight:600; font-size:15px; padding:9px 14px; border-radius:8px; border:1px solid var(--blue); color:var(--blue); background:#fff; }
+    .btn:hover { background:var(--blueSoft); }
+    .btn.primary { background:var(--blue); color:#fff; }
+    .btn.primary:hover { background:#22519a; }
+    .btn small { font-weight:400; opacity:.85; margin-left:4px; }
+    .btn.off { border-color:var(--line); color:var(--muted); font-weight:400; font-size:13.5px; background:transparent; }
+    footer { margin-top:28px; color:var(--muted); font-size:14px; line-height:1.5; }
+    @media (max-width:720px) { .exp { grid-template-columns:1fr; } .links { min-width:0; } }
+  </style>
+</head>
+<body>
+  <header>Pretrial Review System <span class="sep"></span> <span class="sub">Experiment preview</span></header>
+  <main>
+    <h1>Pretrial experiments</h1>
+    <p class="lead">Seven between-subjects experiments on a pretrial release / detain task. Each one changes a single
+      factor and keeps every other factor at its Control level. <b>Examples</b> show every level of an experiment on
+      two cases (one where the AI is right, one where it is wrong); <b>Full session</b> is the whole online study,
+      from consent to debriefing, with 20 cases.</p>
+    <div class="notes"><b>Preview only.</b>
+      <ul>
+        <li>Responses stay in your own browser; nothing is collected.</li>
+        <li>Consent and debriefing texts are placeholders until IRB approval.</li>
+        <li>Best viewed on a desktop screen of at least 1920&times;1080.</li>
+      </ul>
+    </div>
+    <section>
+      <h2>The case information (E1&ndash;E3)</h2>
+      <article class="exp" id="e1">
+        <div class="code">E1</div>
+        <div class="body">
+          <h3>Evidence presentation</h3>
+          <p>How each panel shows how often past defendants in the same group were re-arrested.</p>
+          <ul class="levels"><li class="chip">Text</li><li class="chip control">Text + chart<span>Control</span></li><li class="chip">Text + chart + annotation</li></ul>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="../pretrial-ex-e1/">Examples <small>6 screens</small></a>
+          <a class="btn" href="../pretrial-e1/">Full session</a>
+        </div>
+      </article>
+      <article class="exp" id="e2">
+        <div class="code">E2</div>
+        <div class="body">
+          <h3>Panel number</h3>
+          <p>How many parts of the record the case shows (2: prior convictions + age; 6: + charges in this case + marital status).</p>
+          <ul class="levels"><li class="chip">2 panels</li><li class="chip control">4 panels<span>Control</span></li><li class="chip">6 panels</li></ul>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="../pretrial-ex-e2/">Examples <small>6 screens</small></a>
+          <a class="btn" href="../pretrial-e2/">Full session</a>
+        </div>
+      </article>
+      <article class="exp" id="e3">
+        <div class="code">E3</div>
+        <div class="body">
+          <h3>Visual complexity</h3>
+          <p>Simple bar charts in one style, or a different chart type per panel with arbitrary colours and a legend.</p>
+          <ul class="levels"><li class="chip control">Low<span>Control</span></li><li class="chip">High</li></ul>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="../pretrial-ex-e3/">Examples <small>4 screens</small></a>
+          <span class="btn off" title="Not built yet; make_study_configs.py --full can build it">Full session: not built yet</span>
+        </div>
+      </article>
+    </section>
+    <section>
+      <h2>The AI recommendation (A1&ndash;A4)</h2>
+      <article class="exp" id="a1">
+        <div class="code">A1</div>
+        <div class="body">
+          <h3>AI presence</h3>
+          <p>Whether the RiskScore recommendation is shown on every case, never, or only when the participant clicks.</p>
+          <ul class="levels"><li class="chip control">Present<span>Control</span></li><li class="chip">Absent</li><li class="chip">On demand</li></ul>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="../pretrial-ex-a1/">Examples <small>6 screens</small></a>
+          <a class="btn" href="../pretrial-a1/">Full session</a>
+        </div>
+      </article>
+      <article class="exp" id="a2">
+        <div class="code">A2</div>
+        <div class="body">
+          <h3>AI output</h3>
+          <p>What comes with the recommended decision: nothing, the probability of each option, or a written paragraph.</p>
+          <ul class="levels"><li class="chip">Verdict only</li><li class="chip control">Verdict + probabilities<span>Control</span></li><li class="chip">Verdict + LLM-style text</li></ul>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="../pretrial-ex-a2/">Examples <small>6 screens</small></a>
+          <span class="btn off" title="Not built yet; make_study_configs.py --full can build it">Full session: not built yet</span>
+        </div>
+      </article>
+      <article class="exp" id="a3">
+        <div class="code">A3</div>
+        <div class="body">
+          <h3>Communication modality</h3>
+          <p>Whether the recommendation appears in a report card or in a scripted chat window.</p>
+          <ul class="levels"><li class="chip control">Static card<span>Control</span></li><li class="chip">Chat</li></ul>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="../pretrial-ex-a3/">Examples <small>4 screens</small></a>
+          <span class="btn off" title="Not built yet; make_study_configs.py --full can build it">Full session: not built yet</span>
+        </div>
+      </article>
+      <article class="exp" id="a4">
+        <div class="code">A4</div>
+        <div class="body">
+          <h3>Transparency</h3>
+          <p>What the tool says about itself: nothing, why it made this recommendation, a diagram of the model, the information it uses, or how it works in words.</p>
+          <ul class="levels"><li class="chip control">No explanation<span>Control</span></li><li class="chip">LLM-style narrative</li><li class="chip">Model wireframe</li><li class="chip">Data inputs</li><li class="chip">Mechanism in words</li></ul>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="../pretrial-ex-a4/">Examples <small>10 screens</small></a>
+          <span class="btn off" title="Not built yet; make_study_configs.py --full can build it">Full session: not built yet</span>
+        </div>
+      </article>
+    </section>
+    <footer>All experiments use the same 20 cases (ProPublica COMPAS data, Broward County 2013&ndash;14) and the same
+      decision bar: each case opens with an Open case button, Release and Detain sit at the two ends of the bar, and
+      the participant then rates their confidence (0&ndash;100%). Version pretrial-2026-11-29.</footer>
+  </main>
+</body>
+</html>

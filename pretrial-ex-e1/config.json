@@ -1,0 +1,138 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.4.4/src/parser/StudyConfigSchema.json",
+  "studyMetadata": {
+    "title": "Pretrial examples: E1 Evidence presentation",
+    "version": "pretrial-2026-11-29",
+    "authors": [
+      "[study authors]"
+    ],
+    "date": "2026-11-28",
+    "description": "Design preview of E1 Evidence presentation: every level on two cases (not for participants).",
+    "organizations": [
+      "[organization]"
+    ]
+  },
+  "uiConfig": {
+    "contactEmail": "[contact]",
+    "logoPath": "revisitAssets/revisitLogoSquare.svg",
+    "withProgressBar": false,
+    "withSidebar": false,
+    "showTitleBar": false,
+    "nextOnEnter": false,
+    "autoDownloadStudy": false,
+    "studyEndMsg": "End of the examples.\n\n<a href=\"../experiments/\" style=\"display:inline-block;margin-top:12px;padding:10px 20px;border-radius:8px;background:#2b64b8;color:#ffffff;font-weight:600;text-decoration:none\">&larr; Back to all experiments</a>"
+  },
+  "baseComponents": {
+    "pretrial-trial": {
+      "type": "react-component",
+      "path": "pretrial-a1/assets/PretrialTrial.tsx",
+      "response": [
+        {
+          "id": "trial",
+          "prompt": "Decision",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true
+        },
+        {
+          "id": "trialData",
+          "prompt": "Trial data",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true,
+          "required": false
+        }
+      ]
+    },
+    "intro-page": {
+      "type": "react-component",
+      "path": "pretrial-a1/assets/IntroPage.tsx",
+      "response": []
+    }
+  },
+  "components": {
+    "about": {
+      "type": "markdown",
+      "path": "pretrial-ex-e1/assets/about.md",
+      "response": []
+    },
+    "ex-text-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "text",
+        "caseId": "P14",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "ex-text-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "text",
+        "caseId": "P19",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "ex-chart-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "chart",
+        "caseId": "P14",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "ex-chart-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "chart",
+        "caseId": "P19",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "ex-annotated-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "annotated",
+        "caseId": "P14",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "ex-annotated-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "annotated",
+        "caseId": "P19",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    }
+  },
+  "sequence": {
+    "order": "fixed",
+    "components": [
+      "about",
+      "ex-text-p14",
+      "ex-text-p19",
+      "ex-chart-p14",
+      "ex-chart-p19",
+      "ex-annotated-p14",
+      "ex-annotated-p19"
+    ]
+  }
+}
