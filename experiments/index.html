@@ -22,11 +22,9 @@
     .board { display:grid; grid-template-columns:minmax(0, 9fr) minmax(0, 11fr); gap:18px; align-items:start; margin-top:20px; }
     @media (max-width:1200px) { .board { grid-template-columns:minmax(0, 1fr); } }
     h1 { margin:0 0 6px; font-size:30px; }
-    .lead { margin:0; font-size:17px; line-height:1.55; color:var(--ink2); max-width:980px; }
-    .notes { margin:16px 0 0; padding:12px 16px; border-radius:8px; background:var(--amberSoft); color:#7a3e00; font-size:14.5px; line-height:1.5; max-width:1080px; }
-    .notes ul { margin:4px 0 0; padding-left:20px; }
+    .lead { margin:0; font-size:17px; line-height:1.55; color:var(--ink2); }
     /* experiment list */
-    .group { margin-top:30px; }
+    .group { margin-top:22px; }
     .group > h2 { font-size:14px; letter-spacing:.06em; text-transform:uppercase; color:var(--blue); margin:0 0 10px; }
     .group.a > h2 { color:var(--amber); }
     .exp { display:grid; grid-template-columns:64px 1fr auto; gap:18px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:10px; }
@@ -49,10 +47,10 @@
     .track p, .track li { margin:0; color:var(--ink2); font-size:14.5px; line-height:1.5; }
     .track ul { margin:6px 0 10px; padding-left:20px; }
     .track .where { color:var(--muted); font-size:13.5px; }
-    .sec { margin-top:34px; scroll-margin-top:70px; }
+    .sec { margin-top:32px; padding-top:28px; border-top:1px solid var(--line); scroll-margin-top:60px; }
     .sec > h2 { margin:0 0 4px; font-size:22px; }
     .sec > h2 span { color:var(--blue); margin-right:8px; }
-    .sec > p { margin:0; color:var(--muted); font-size:15.5px; line-height:1.5; max-width:980px; }
+    .sec > p { margin:0; color:var(--muted); font-size:15.5px; line-height:1.5; }
     /* full sessions */
     .flow { list-style:none; margin:16px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; counter-reset:st; }
     .flow li { counter-increment:st; display:flex; align-items:center; gap:8px; padding:7px 12px 7px 8px; background:#fff; border:1px solid var(--line); border-radius:999px; font-size:14px; color:var(--ink2); }
@@ -119,25 +117,13 @@
 </head>
 <body>
   <header><span class="brand">Experiment Review</span>
-    <nav><a href="#list">Experiments</a><a href="#stimuli">Stimuli map</a><a href="#sessions">Session &amp; tracking</a></nav></header>
+    <nav><a href="#stimuli">Stimuli map</a><a href="#experiments">Experiments</a><a href="#sessions">Session &amp; tracking</a></nav></header>
   <main>
     <h1>Pretrial experiments</h1>
     <p class="lead">Seven between-subjects experiments on a pretrial release / detain decision. Each one changes a single
       factor of the same Control screen and keeps every other factor at its Control level. <b>Examples</b> show every
       level of an experiment on two cases (one where the AI is right, one where it is wrong); <b>Full session</b> is the
-      whole online study, from consent to debriefing, with 20 cases and eye tracking. Below the list, every level is on
-      one map with its live screen.</p>
-    <div class="notes"><b>Preview only.</b>
-      <ul>
-        <li>Responses stay in your own browser; nothing is collected.</li>
-        <li>Full sessions ask for the webcam: live eye tracking (RealEye) with calibration dots before the cases and a
-          check every five cases. No video is kept. Without a camera, choose <i>Continue without eye tracking</i>.</li>
-        <li>Consent and debriefing texts are placeholders until IRB approval.</li>
-        <li>Best viewed on a desktop screen of at least 1920&times;1080, in Chrome or Edge.</li>
-      </ul>
-    </div>
-    <div id="list"></div>
-
+      whole online study, from consent to debriefing, with 20 cases and eye tracking.</p>
     <section class="sec" id="stimuli">
       <h2><span>1</span>All stimuli on one map</h2>
       <p>Choose the Control node or any level. The case screen on the right is the live study screen, so you can use
@@ -172,8 +158,15 @@
       </div>
     </section>
 
+    <section class="sec" id="experiments">
+      <h2><span>2</span>Experiments</h2>
+      <p>One row per experiment: its levels (choose one to see it on the map above), the example screens of every level,
+        and the full online session.</p>
+      <div id="list"></div>
+    </section>
+
     <section class="sec" id="sessions">
-      <h2><span>2</span>How a full session runs</h2>
+      <h2><span>3</span>How a full session runs</h2>
       <p>About 30 minutes, the same steps in every experiment. Each start draws one level and one Release side at random
         (balanced across participants), so open a full session again for another level.</p>
       <ol class="flow" id="flow"></ol>
