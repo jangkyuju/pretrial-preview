@@ -161,7 +161,8 @@
     <section class="sec" id="sessions">
       <h2><span>3</span>How a full session runs</h2>
       <p>About 30 minutes, the same steps in every experiment. Each start draws one level and one Release side at random
-        (balanced across participants), so open a full session again for another level.</p>
+        (balanced across participants), so open a full session again for another level. Every Full session link on
+        this page starts a new participant. Eye tracking starts after the two practice cases, right before case 1.</p>
       <ol class="flow" id="flow"></ol>
       <div class="track">
         <article>
@@ -399,10 +400,10 @@
       var run = document.getElementById('run');
       if (exp && exp.full) {
         run.textContent = 'Start the full ' + exp.code + ' session \u2197';
-        run.href = exp.full; run.className = 'run';
+        run.href = exp.full; run.className = 'run'; run.setAttribute('data-fresh', '');
       } else {
         run.textContent = exp ? 'Full session not built yet' : '';
-        run.removeAttribute('href'); run.className = 'run off';
+        run.removeAttribute('href'); run.removeAttribute('data-fresh'); run.className = 'run off';
       }
       var key = (exp ? exp.code.toLowerCase() + '-' + lv.id : 'control') + '-' + state.kase;
       var h = location.hash.slice(1);
@@ -445,7 +446,7 @@
             + '-' + l.id + '-right" title="Show this level on the map">' + esc(l.label) + (l.control ? '<span>Control</span>' : '')
             + '</button></li>';
         }).join('');
-        var full = e.full ? '<a class="btn" href="' + e.full + '">Full session</a>'
+        var full = e.full ? '<a class="btn" data-fresh href="' + e.full + '">Full session</a>'
           : '<span class="btn off" title="' + esc(e.notBuilt) + '">Full session: not built yet</span>';
         row.innerHTML = '<div class="code">' + e.code + '</div><div class="body"><h3>' + esc(e.name) + '</h3><p>'
           + esc(e.desc) + '</p><ul class="lvls">' + lvls + '</ul></div><div class="links"><a class="btn primary" href="'
@@ -460,6 +461,47 @@
       if (!btn) return;
       location.hash = btn.dataset.key;
       document.getElementById('stimuli').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // A full session opened from this page always starts a new participant. Where the studies keep their data in the
+    // browser (the public preview), reVISit resumes the study's last participant, who may have been created under an
+    // older study config (for example one without the eye-tracking steps). Forgetting the study's current participant
+    // (reVISit's IndexedDB store, key "<prod|dev>-<study>/currentParticipantId") makes reVISit create a new one with
+    // the current config. Earlier participants' data stay in the browser. With a server storage engine this key is not
+    // used for resuming across devices, and deleting it does nothing harmful.
+    function forgetParticipant(url) {
+      var m = /(pretrial-[a-z0-9-]+)\/?(?:[?#]|$)/.exec(url);
+      return new Promise(function (resolve) {
+        var done = false;
+        function finish() { if (!done) { done = true; resolve(); } }
+        if (!m || !window.indexedDB) { finish(); return; }
+        setTimeout(finish, 1000);
+        try {
+          var req = indexedDB.open('revisit');
+          req.onupgradeneeded = function () { req.transaction.abort(); }; // no reVISit data yet: nothing to forget
+          req.onerror = finish;
+          req.onsuccess = function () {
+            var db = req.result;
+            if (!db.objectStoreNames.contains('keyvaluepairs')) { db.close(); finish(); return; }
+            var tx = db.transaction('keyvaluepairs', 'readwrite');
+            var store = tx.objectStore('keyvaluepairs');
+            store.delete('prod-' + m[1] + '/currentParticipantId');
+            store.delete('dev-' + m[1] + '/currentParticipantId');
+            tx.oncomplete = tx.onerror = tx.onabort = function () { db.close(); finish(); };
+          };
+        } catch (err) { finish(); }
+      });
+    }
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('a[data-fresh][href]');
+      if (!a) return;
+      var href = a.href;
+      if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) { forgetParticipant(href); return; }
+      ev.preventDefault();
+      var win = a.target === '_blank' ? window.open('about:blank', '_blank') : null;
+      forgetParticipant(href).then(function () {
+        if (win) win.location.href = href; else location.href = href;
+      });
     });
 
     window.addEventListener('hashchange', function () { if (fromHash()) show(); });
