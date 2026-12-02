@@ -213,7 +213,7 @@
     // Column spacing follows the measured label widths, so the map stays compact in its half of the page.
     // render() runs again once the web font has loaded (the widths change).
     var CHIP_H = 30, STEP = 38, R = 26, PAD = 13, TICK = 12;
-    var ROOT_X = 58, SPLIT_X = 150, TOP = 92;
+    var ROOT_X = 58, TOP = 92;
     var root = null, chips = [];
 
     function el(name, attrs, parent) {
@@ -256,8 +256,16 @@
           });
         });
       }
-      var labelW = Math.max(measure(D.groups[0].title, 'rowlabel'), measure(D.groups[1].title, 'rowlabel'));
-      var xs = [Math.max(SPLIT_X + 18 + labelW + 14 + R, SPLIT_X + 18 + nameW[0] / 2)];
+      // branch names in two lines ("The case" / "information") to the left of the split
+      var labelLines = D.groups.map(function (g) {
+        var w = g.title.split(' ');
+        var cut = Math.ceil(w.length / 2);
+        return [w.slice(0, cut).join(' '), w.slice(cut).join(' ')];
+      });
+      var labelW = 0;
+      labelLines.forEach(function (ls) { ls.forEach(function (l) { labelW = Math.max(labelW, measure(l, 'rowlabel')); }); });
+      var SPLIT_X = Math.max(150, labelW + 26);
+      var xs = [Math.max(SPLIT_X + 36 + R, SPLIT_X + 18 + nameW[0] / 2)];
       for (var j = 1; j < ncol; j += 1) {
         xs.push(xs[j - 1] + Math.max(TICK + chipW[j - 1] + 20, (nameW[j - 1] + nameW[j]) / 2 + 18));
       }
@@ -297,9 +305,13 @@
       el('path', { class: 'trunk', d: 'M' + (SPLIT_X - r) + ' ' + MID
         + ' Q' + SPLIT_X + ' ' + MID + ' ' + SPLIT_X + ' ' + (MID + r) + ' V' + (BOT - r)
         + ' Q' + SPLIT_X + ' ' + BOT + ' ' + (SPLIT_X + r) + ' ' + BOT + ' H' + endBot });
-      // branch names sit on the branch line, between the split and the first experiment
-      text(D.groups[0].title, { class: 'rowlabel', x: SPLIT_X + 18, y: top - 10, fill: 'var(--blue)' });
-      text(D.groups[1].title, { class: 'rowlabel', x: SPLIT_X + 18, y: BOT - 10, fill: 'var(--amber)' });
+      // branch names beside the elbows, left of the split: below the upper elbow, above the lower one
+      labelLines[0].forEach(function (l, k) {
+        text(l, { class: 'rowlabel', x: SPLIT_X - 12, y: top + 18 + k * 16, 'text-anchor': 'end', fill: 'var(--blue)' });
+      });
+      labelLines[1].forEach(function (l, k) {
+        text(l, { class: 'rowlabel', x: SPLIT_X - 12, y: BOT - 22 + k * 16, 'text-anchor': 'end', fill: 'var(--amber)' });
+      });
 
       // Control root
       root = el('g', { class: 'root' });
