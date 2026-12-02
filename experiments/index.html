@@ -19,7 +19,7 @@
     header nav a:hover { opacity:1; text-decoration:underline; }
     header { position:sticky; top:0; z-index:10; }
     main { max-width:1680px; margin:0 auto; padding:32px clamp(16px,3vw,40px) 56px; }
-    .board { display:grid; grid-template-columns:minmax(0, 9fr) minmax(0, 11fr); gap:18px; align-items:start; margin-top:20px; }
+    .board { display:grid; grid-template-columns:minmax(0, 9fr) minmax(0, 11fr); gap:18px; align-items:stretch; margin-top:20px; }
     @media (max-width:1200px) { .board { grid-template-columns:minmax(0, 1fr); } }
     h1 { margin:0 0 6px; font-size:30px; }
     .lead { margin:0; font-size:17px; line-height:1.55; color:var(--ink2); }
@@ -63,8 +63,8 @@
     .btn.primary:hover { background:#22519a; }
     .btn.off { border-color:var(--line); color:var(--muted); font-weight:400; background:transparent; cursor:default; }
     footer { margin-top:36px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; line-height:1.5; }
-    .tree { background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 8px 4px; }
-    .tree svg { display:block; width:100%; height:auto; }
+    .tree { display:flex; flex-direction:column; justify-content:space-between; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 8px 4px; }
+    .tree svg { display:block; width:100%; height:auto; margin:auto 0; }
     .legend { display:flex; gap:18px; flex-wrap:wrap; padding:2px 16px 10px; font-size:13.5px; color:var(--muted); }
     .legend span { display:inline-flex; align-items:center; gap:6px; }
     .legend i { width:10px; height:10px; border-radius:50%; border:2px solid var(--blue); display:inline-block; }
@@ -92,19 +92,12 @@
     .root .cap2 { fill:var(--muted); font-size:12.5px; font-weight:400; }
     .root.sel circle { stroke:var(--blue); stroke-width:5; }
     /* viewer */
-    .viewer { position:sticky; top:16px; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+    .viewer { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
     .vhead { display:flex; gap:20px; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; padding:16px 20px 14px; border-bottom:1px solid var(--line); }
     .crumb { font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--blue); }
     .vhead h2 { margin:2px 0 4px; font-size:24px; }
     .vdesc { margin:0; color:var(--muted); font-size:15px; line-height:1.45; max-width:640px; }
     .vctl { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
-    .seg { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; }
-    .seg button { font:inherit; font-size:14px; border:0; background:#fff; color:var(--ink2); padding:7px 12px; cursor:pointer; text-align:left; line-height:1.25; }
-    .seg button + button { border-left:1px solid var(--line); }
-    .seg button small { display:block; font-size:12px; color:var(--muted); }
-    .seg button[aria-checked="true"] { background:var(--blueSoft); color:var(--blue); font-weight:600; }
-    .seg button[aria-checked="true"] small { color:var(--blue); }
-    .seg button:disabled { cursor:default; color:var(--muted); }
     .vlinks { display:flex; gap:16px; align-items:center; }
     .run { font-size:14px; font-weight:600; color:#fff; background:var(--blue); border-radius:8px; padding:6px 12px; text-decoration:none; }
     .run:hover { background:#22519a; }
@@ -127,7 +120,7 @@
     <section class="sec" id="stimuli">
       <h2><span>1</span>All stimuli on one map</h2>
       <p>Choose the Control node or any level. The case screen on the right is the live study screen, so you can use
-        it; switch between the case where the AI is right and the one where it is wrong.</p>
+        it.</p>
       <div class="board" style="margin-top:14px">
       <div class="tree" id="tree" role="group" aria-label="Experiments and their levels">
         <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -146,7 +139,6 @@
             <p class="vdesc" id="desc"></p>
           </div>
           <div class="vctl">
-            <div class="seg" role="radiogroup" aria-label="Example case" id="seg"></div>
             <div class="vlinks">
               <a class="open" id="open" target="_blank" rel="noopener">Open this screen in a new tab &#8599;</a>
               <a class="run" id="run" target="_blank" rel="noopener"></a>
@@ -326,16 +318,6 @@
     // ------------------------------------------------------------ viewer
     var frame = document.getElementById('frame');
     var iframe = document.getElementById('iframe');
-    var seg = document.getElementById('seg');
-    Object.keys(D.cases).forEach(function (k) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('role', 'radio');
-      b.dataset.kase = k;
-      b.innerHTML = D.cases[k].title + '<small>' + D.cases[k].detail + '</small>';
-      b.addEventListener('click', function () { state.kase = k; show(); });
-      seg.appendChild(b);
-    });
     // The case screen is designed for 1920 x 1080 without scrolling: draw it at that size and scale it down. A
     // screen whose content is taller (e.g. E2 with 6 panels) gets a taller window, so nothing needs scrolling.
     var BASE_W = 1920, BASE_H = 1080, frameH = BASE_H, measuring = null;
@@ -379,9 +361,6 @@
       document.getElementById('crumb').textContent = exp ? exp.code + ' · ' + exp.name : 'Control';
       document.getElementById('title').textContent = lv ? lv.label + (lv.control ? ' (Control)' : '') : 'Control screen';
       document.getElementById('desc').textContent = exp ? exp.desc : D.control.desc;
-      Array.prototype.forEach.call(seg.children, function (b) {
-        b.setAttribute('aria-checked', String(b.dataset.kase === state.kase));
-      });
       var url = '../pretrial-showcase/reviewer-' + comps[state.kase];
       if (iframe.getAttribute('src') !== url) { frameH = BASE_H; fit(); iframe.setAttribute('src', url); }
       document.getElementById('open').href = url;
