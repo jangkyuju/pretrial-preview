@@ -13,8 +13,7 @@
     * { box-sizing: border-box; }
     body { margin:0; font-family:'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif; background:var(--bg); color:var(--ink); }
     header { background:var(--navy); color:#fff; padding:14px clamp(16px,3vw,40px); display:flex; align-items:center; gap:14px; font-size:18px; font-weight:600; }
-    header .sep { width:1px; height:22px; background:rgba(255,255,255,.35); }
-    header .sub { font-weight:400; font-size:16px; }
+    header .brand { font-size:18px; font-weight:600; }
     header nav { margin-left:auto; display:flex; gap:22px; }
     header nav a { color:#fff; font-size:15px; font-weight:400; text-decoration:none; opacity:.85; }
     header nav a:hover { opacity:1; text-decoration:underline; }
@@ -119,7 +118,7 @@
   </style>
 </head>
 <body>
-  <header>Pretrial Review System <span class="sep"></span> <span class="sub">Experiment preview</span>
+  <header><span class="brand">Experiment Review</span>
     <nav><a href="#list">Experiments</a><a href="#stimuli">Stimuli map</a><a href="#sessions">Session &amp; tracking</a></nav></header>
   <main>
     <h1>Pretrial experiments</h1>
