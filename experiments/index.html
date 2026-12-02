@@ -64,7 +64,8 @@
     .btn.off { border-color:var(--line); color:var(--muted); font-weight:400; background:transparent; cursor:default; }
     footer { margin-top:36px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; line-height:1.5; }
     .tree { display:flex; flex-direction:column; justify-content:space-between; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 8px 4px; }
-    .tree svg { display:block; width:100%; height:auto; margin:auto 0; }
+    .canvas { position:relative; flex:1 1 auto; min-height:440px; }
+    .canvas svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
     .legend { display:flex; gap:18px; flex-wrap:wrap; padding:2px 16px 10px; font-size:13.5px; color:var(--muted); }
     .legend span { display:inline-flex; align-items:center; gap:6px; }
     .legend i { width:10px; height:10px; border-radius:50%; border:2px solid var(--blue); display:inline-block; }
@@ -123,7 +124,7 @@
         it.</p>
       <div class="board" style="margin-top:14px">
       <div class="tree" id="tree" role="group" aria-label="Experiments and their levels">
-        <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="canvas" id="canvas"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
         <div class="legend">
           <span><i class="e"></i>Case information (E)</span>
           <span><i class="a"></i>AI recommendation (A)</span>
@@ -205,6 +206,7 @@
     }
     var NS = 'http://www.w3.org/2000/svg';
     var svg = document.getElementById('svg');
+    var canvas = document.getElementById('canvas');
     var state = { exp: null, level: null, kase: 'right' };
 
     // ------------------------------------------------------------ layout
@@ -262,23 +264,41 @@
       var W = xs[ncol - 1] + Math.max(TICK + chipW[ncol - 1], nameW[ncol - 1] / 2) + 8;
       var maxTop = Math.max.apply(null, rows[0].map(function (e) { return e.levels.length; }));
       var maxBot = Math.max.apply(null, rows[1].map(function (e) { return e.levels.length; }));
-      var BOT = TOP + R + 20 + maxTop * STEP + 64;
-      var H = BOT + R + 20 + maxBot * STEP + 8;
-      var MID = (TOP + BOT) / 2;
-      svg.setAttribute('viewBox', '0 0 ' + Math.ceil(W) + ' ' + H);
+      // vertical layout: at least the compact one; spread out to the panel's shape when the panel is taller
+      var step = STEP, gap = 64, top = TOP, ch = CHIP_H;
+      var Hmin = top + 2 * (R + 20) + (maxTop + maxBot) * step + gap + 8;
+      var box = canvas.getBoundingClientRect();
+      var H = Hmin;
+      if (box.width > 0 && box.height > 0) {
+        var target = W * (box.height / box.width);
+        if (target > Hmin) {
+          var extra = target - Hmin;
+          var n = maxTop + maxBot;
+          var dStep = Math.min(extra * 0.7 / n, 30);
+          step += dStep;
+          ch = Math.min(CHIP_H + dStep * 0.35, 38);
+          var rest = extra - dStep * n;
+          gap += rest * 0.55;
+          top += rest * 0.45;
+          H = target;
+        }
+      }
+      var BOT = top + R + 20 + maxTop * step + gap;
+      var MID = (top + BOT) / 2;
+      svg.setAttribute('viewBox', '0 0 ' + Math.ceil(W) + ' ' + Math.ceil(H));
 
       // trunk: Control -> split -> upper and lower branch lines
       var r = 14;
       var endTop = xs[rows[0].length - 1] + R + 18;
       var endBot = xs[rows[1].length - 1] + R + 18;
       el('path', { class: 'trunk', d: 'M' + (ROOT_X + 30) + ' ' + MID + ' H' + (SPLIT_X - r)
-        + ' Q' + SPLIT_X + ' ' + MID + ' ' + SPLIT_X + ' ' + (MID - r) + ' V' + (TOP + r)
-        + ' Q' + SPLIT_X + ' ' + TOP + ' ' + (SPLIT_X + r) + ' ' + TOP + ' H' + endTop });
+        + ' Q' + SPLIT_X + ' ' + MID + ' ' + SPLIT_X + ' ' + (MID - r) + ' V' + (top + r)
+        + ' Q' + SPLIT_X + ' ' + top + ' ' + (SPLIT_X + r) + ' ' + top + ' H' + endTop });
       el('path', { class: 'trunk', d: 'M' + (SPLIT_X - r) + ' ' + MID
         + ' Q' + SPLIT_X + ' ' + MID + ' ' + SPLIT_X + ' ' + (MID + r) + ' V' + (BOT - r)
         + ' Q' + SPLIT_X + ' ' + BOT + ' ' + (SPLIT_X + r) + ' ' + BOT + ' H' + endBot });
       // branch names sit on the branch line, between the split and the first experiment
-      text(D.groups[0].title, { class: 'rowlabel', x: SPLIT_X + 18, y: TOP - 10, fill: 'var(--blue)' });
+      text(D.groups[0].title, { class: 'rowlabel', x: SPLIT_X + 18, y: top - 10, fill: 'var(--blue)' });
       text(D.groups[1].title, { class: 'rowlabel', x: SPLIT_X + 18, y: BOT - 10, fill: 'var(--amber)' });
 
       // Control root
@@ -290,11 +310,11 @@
       clickable(root, 'Control screen', function () { select(null, null); });
 
       D.groups.forEach(function (group, gi) {
-        var y = gi === 0 ? TOP : BOT;
+        var y = gi === 0 ? top : BOT;
         var color = gi === 0 ? 'var(--blue)' : 'var(--amber)';
         group.exps.forEach(function (exp, ei) {
           var x = xs[ei];
-          var lastY = y + R + 20 + (exp.levels.length - 1) * STEP;
+          var lastY = y + R + 20 + (exp.levels.length - 1) * step;
           el('path', { class: 'twig', d: 'M' + x + ' ' + (y + R) + ' V' + lastY });
           text(exp.name, { class: 'ename', x: x, y: y - 40, 'text-anchor': 'middle' });
           var node = el('g', { class: 'node' });
@@ -302,10 +322,10 @@
           text(exp.code, { x: x, y: y, fill: color }, node);
           clickable(node, exp.code + ' ' + exp.name + ': first level', function () { select(exp, exp.levels[0]); });
           exp.levels.forEach(function (lv, li) {
-            var cy = y + R + 20 + li * STEP;
+            var cy = y + R + 20 + li * step;
             el('path', { class: 'twig', d: 'M' + x + ' ' + cy + ' H' + (x + TICK) });
             var g = el('g', { class: 'chip' });
-            el('rect', { x: x + TICK, y: cy - CHIP_H / 2, width: chipW[ei], height: CHIP_H, rx: CHIP_H / 2 }, g);
+            el('rect', { x: x + TICK, y: cy - ch / 2, width: chipW[ei], height: ch, rx: ch / 2 }, g);
             if (lv.control) el('circle', { class: 'ctl', cx: x + TICK + PAD + 4, cy: cy, r: 5 }, g);
             text(lv.label, { x: x + TICK + PAD + (lv.control ? 16 : 0), y: cy }, g);
             clickable(g, exp.code + ' ' + lv.label + (lv.control ? ' (Control level)' : ''), function () { select(exp, lv); });
@@ -434,6 +454,16 @@
     fromHash();
     render();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { render(); show(); });
+    var lastBox = '';
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        var r = canvas.getBoundingClientRect();
+        var key = Math.round(r.width) + 'x' + Math.round(r.height);
+        if (key === lastBox) return;
+        lastBox = key;
+        render(); show();
+      }).observe(canvas);
+    }
     show();
   }());
   </script>
