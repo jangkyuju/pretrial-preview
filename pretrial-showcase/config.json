@@ -1,0 +1,596 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.4.4/src/parser/StudyConfigSchema.json",
+  "studyMetadata": {
+    "title": "Pretrial showcase",
+    "version": "pretrial-2026-12-01",
+    "authors": [
+      "[study authors]"
+    ],
+    "date": "2026-11-28",
+    "description": "Every level of the seven experiments on the two example cases, opened directly; shown by public/experiments/showcase.html (design preview, not for participants).",
+    "organizations": [
+      "[organization]"
+    ]
+  },
+  "uiConfig": {
+    "contactEmail": "[contact]",
+    "logoPath": "revisitAssets/revisitLogoSquare.svg",
+    "withProgressBar": false,
+    "withSidebar": false,
+    "showTitleBar": false,
+    "nextOnEnter": false,
+    "autoDownloadStudy": false,
+    "studyEndMsg": "End of the showcase.\n\n<a href=\"../experiments/index.html\" style=\"display:inline-block;margin-top:12px;padding:10px 20px;border-radius:8px;background:#2b64b8;color:#ffffff;font-weight:600;text-decoration:none\">&larr; Back to all experiments</a>"
+  },
+  "baseComponents": {
+    "pretrial-trial": {
+      "type": "react-component",
+      "path": "pretrial-a1/assets/PretrialTrial.tsx",
+      "response": [
+        {
+          "id": "trial",
+          "prompt": "Decision",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true
+        },
+        {
+          "id": "trialData",
+          "prompt": "Trial data",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true,
+          "required": false
+        }
+      ]
+    },
+    "intro-page": {
+      "type": "react-component",
+      "path": "pretrial-a1/assets/IntroPage.tsx",
+      "response": []
+    }
+  },
+  "components": {
+    "sc-e1-text-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "text",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-e1-text-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "text",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-e1-chart-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "chart",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-e1-chart-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "chart",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-e1-annotated-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "annotated",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-e1-annotated-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "format": "annotated",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-e2-p2-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 2,
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-e2-p2-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 2,
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-e2-p4-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 4,
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-e2-p4-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 4,
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-e2-p6-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 6,
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-e2-p6-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 6,
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-e3-low-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-e3-low-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-e3-high-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-e3-high-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a1-present-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a1-present-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a1-absent-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "absent",
+        "decisionLayout": "split",
+        "caseId": "P14",
+        "openOnMount": true
+      }
+    },
+    "sc-a1-absent-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "absent",
+        "decisionLayout": "split",
+        "caseId": "P19",
+        "openOnMount": true
+      }
+    },
+    "sc-a1-ondemand-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "ondemand",
+        "decisionLayout": "split",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a1-ondemand-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "ondemand",
+        "decisionLayout": "split",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a2-verdict-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "aiOutput": "verdict",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a2-verdict-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "aiOutput": "verdict",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a2-jev-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "aiOutput": "jev",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a2-jev-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "aiOutput": "jev",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a2-llm-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "aiOutput": "llm",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a2-llm-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "aiOutput": "llm",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a3-static-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "modality": "static",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a3-static-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "modality": "static",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a3-chat-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "modality": "chat",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a3-chat-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "modality": "chat",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a4-none-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "explanation": "none",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a4-none-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "explanation": "none",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a4-narrative-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "explanation": "narrative",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a4-narrative-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "explanation": "narrative",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a4-wireframe-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "explanation": "wireframe",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a4-wireframe-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "explanation": "wireframe",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a4-inputs-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "explanation": "inputs",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a4-inputs-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "explanation": "inputs",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "sc-a4-words-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "explanation": "words",
+        "caseId": "P14",
+        "openOnMount": true,
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "sc-a4-words-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "explanation": "words",
+        "caseId": "P19",
+        "openOnMount": true,
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    }
+  },
+  "sequence": {
+    "order": "fixed",
+    "components": [
+      "sc-e1-text-p14",
+      "sc-e1-text-p19",
+      "sc-e1-chart-p14",
+      "sc-e1-chart-p19",
+      "sc-e1-annotated-p14",
+      "sc-e1-annotated-p19",
+      "sc-e2-p2-p14",
+      "sc-e2-p2-p19",
+      "sc-e2-p4-p14",
+      "sc-e2-p4-p19",
+      "sc-e2-p6-p14",
+      "sc-e2-p6-p19",
+      "sc-e3-low-p14",
+      "sc-e3-low-p19",
+      "sc-e3-high-p14",
+      "sc-e3-high-p19",
+      "sc-a1-present-p14",
+      "sc-a1-present-p19",
+      "sc-a1-absent-p14",
+      "sc-a1-absent-p19",
+      "sc-a1-ondemand-p14",
+      "sc-a1-ondemand-p19",
+      "sc-a2-verdict-p14",
+      "sc-a2-verdict-p19",
+      "sc-a2-jev-p14",
+      "sc-a2-jev-p19",
+      "sc-a2-llm-p14",
+      "sc-a2-llm-p19",
+      "sc-a3-static-p14",
+      "sc-a3-static-p19",
+      "sc-a3-chat-p14",
+      "sc-a3-chat-p19",
+      "sc-a4-none-p14",
+      "sc-a4-none-p19",
+      "sc-a4-narrative-p14",
+      "sc-a4-narrative-p19",
+      "sc-a4-wireframe-p14",
+      "sc-a4-wireframe-p19",
+      "sc-a4-inputs-p14",
+      "sc-a4-inputs-p19",
+      "sc-a4-words-p14",
+      "sc-a4-words-p19"
+    ]
+  }
+}

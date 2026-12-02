@@ -2,12 +2,12 @@
   "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.4.4/src/parser/StudyConfigSchema.json",
   "studyMetadata": {
     "title": "Pretrial E2 Panel number",
-    "version": "pretrial-2026-11-29",
+    "version": "pretrial-2026-12-01",
     "authors": [
       "[study authors]"
     ],
     "date": "2026-11-28",
-    "description": "E2 Panel number: levels 2 panels, 4 panels (Control), 6 panels, between subjects (one level per participant; Release button on the left or the right of the decision bar, counterbalanced). Full online session: consent, instructions, practice case, 20 cases (decision + confidence 0-100), post-task questions, NASA-TLX, demographics, debriefing. Consent and debriefing are placeholders until IRB approval.",
+    "description": "E2 Panel number: levels 2 panels, 4 panels (Control), 6 panels, between subjects (one level per participant; Release button on the left or the right of the decision bar, counterbalanced). Full online session with webcam eye tracking (RealEye, live, no video kept): consent, device check, screen calibration, instructions, 2 practice cases, eye-tracker calibration and validation, 20 cases (decision + confidence 0-100; dot check every 5 cases, break after case 10), final validation, post-task questions (manipulation and attention checks, mental effort, complexity), NASA-TLX, trust and strategy, demographics, AI-use frequency, debriefing. Consent and debriefing are placeholders until IRB approval.",
     "organizations": [
       "[organization]"
     ]
@@ -20,14 +20,14 @@
     "showTitleBar": false,
     "nextOnEnter": false,
     "autoDownloadStudy": false,
-    "studyEndMsg": "Thank you. Your responses have been recorded. You can close this window now.\n\n<a href=\"../experiments/\" style=\"display:inline-block;margin-top:12px;padding:10px 20px;border-radius:8px;background:#2b64b8;color:#ffffff;font-weight:600;text-decoration:none\">&larr; Back to all experiments</a>"
+    "studyEndMsg": "Thank you. Your responses have been recorded. You can close this window now.\n\n<a href=\"../experiments/index.html\" style=\"display:inline-block;margin-top:12px;padding:10px 20px;border-radius:8px;background:#2b64b8;color:#ffffff;font-weight:600;text-decoration:none\">&larr; Back to all experiments</a>"
   },
   "studyRules": {
     "devices": {
       "allowed": [
         "desktop"
       ],
-      "blockedMessage": "This study can only be taken on a desktop or laptop computer."
+      "blockedMessage": "This study can only be taken on a desktop or laptop computer with a webcam."
     },
     "inputs": {
       "allowed": [
@@ -38,7 +38,8 @@
   },
   "importedLibraries": [
     "demographics",
-    "nasa-tlx"
+    "nasa-tlx",
+    "virtual-chinrest"
   ],
   "baseComponents": {
     "pretrial-trial": {
@@ -66,6 +67,19 @@
       "type": "react-component",
       "path": "pretrial-a1/assets/IntroPage.tsx",
       "response": []
+    },
+    "gaze-step": {
+      "type": "react-component",
+      "path": "pretrial-a1/assets/GazeStep.tsx",
+      "response": [
+        {
+          "id": "gaze",
+          "prompt": "Eye tracking",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true
+        }
+      ]
     }
   },
   "components": {
@@ -73,7 +87,8 @@
       "type": "react-component",
       "path": "pretrial-a1/assets/IntroPage.tsx",
       "parameters": {
-        "page": "consent"
+        "page": "consent",
+        "gaze": true
       },
       "response": [
         {
@@ -82,6 +97,54 @@
           "location": "belowStimulus",
           "type": "reactive",
           "hidden": true
+        }
+      ]
+    },
+    "device-check": {
+      "type": "questionnaire",
+      "response": [
+        {
+          "id": "glasses",
+          "prompt": "Are you wearing glasses right now?",
+          "type": "radio",
+          "options": [
+            "Yes",
+            "No (or contact lenses)"
+          ],
+          "required": true
+        },
+        {
+          "id": "pointer",
+          "prompt": "What are you using to move the pointer?",
+          "type": "radio",
+          "options": [
+            "Mouse",
+            "Trackpad / touchpad",
+            "Other"
+          ],
+          "required": true
+        },
+        {
+          "id": "camera",
+          "prompt": "Which camera will you use?",
+          "type": "radio",
+          "options": [
+            "Built-in laptop camera",
+            "External webcam"
+          ],
+          "required": true
+        },
+        {
+          "id": "light",
+          "prompt": "Where is the main light in your room?",
+          "type": "radio",
+          "options": [
+            "In front of me / overhead",
+            "Behind me (e.g. a window behind)",
+            "To one side",
+            "Not sure"
+          ],
+          "required": true
         }
       ]
     },
@@ -94,16 +157,31 @@
     "practice-intro": {
       "baseComponent": "intro-page",
       "parameters": {
-        "page": "practice"
+        "page": "practice",
+        "practiceCount": 2
       }
     },
     "start-cases": {
       "baseComponent": "intro-page",
       "parameters": {
-        "page": "start"
+        "page": "start",
+        "practiceCount": 2,
+        "gaze": true
       }
     },
-    "post-questions": {
+    "gaze-setup": {
+      "baseComponent": "gaze-step",
+      "parameters": {
+        "step": "setup"
+      }
+    },
+    "gaze-final": {
+      "baseComponent": "gaze-step",
+      "parameters": {
+        "step": "final"
+      }
+    },
+    "post-checks": {
       "type": "questionnaire",
       "response": [
         {
@@ -132,11 +210,20 @@
           "prompt": "To show that you are reading the questions, please choose \"Somewhat disagree\" here."
         },
         {
+          "id": "mental-effort",
+          "type": "likert",
+          "numItems": 9,
+          "required": true,
+          "prompt": "How much mental effort did you invest in deciding the cases?",
+          "leftLabel": "Very, very low mental effort",
+          "rightLabel": "Very, very high mental effort"
+        },
+        {
           "id": "perceived-complexity",
           "type": "slider",
           "required": true,
-          "startingValue": 50,
           "step": 1,
+          "hideHandleUntilAnswered": true,
           "prompt": "How visually complex was the case screen?",
           "options": [
             {
@@ -148,7 +235,12 @@
               "value": 100
             }
           ]
-        },
+        }
+      ]
+    },
+    "post-strategy": {
+      "type": "questionnaire",
+      "response": [
         {
           "id": "strategy",
           "type": "longText",
@@ -157,52 +249,9 @@
         }
       ]
     },
-    "post-questions-ai": {
+    "post-trust": {
       "type": "questionnaire",
       "response": [
-        {
-          "id": "manipulation-check",
-          "type": "radio",
-          "prompt": "How many panels of case information did each case show?",
-          "options": [
-            "2",
-            "4",
-            "6",
-            "8"
-          ],
-          "required": true
-        },
-        {
-          "id": "attention-check",
-          "type": "radio",
-          "required": true,
-          "options": [
-            "Strongly disagree",
-            "Somewhat disagree",
-            "Neither agree nor disagree",
-            "Somewhat agree",
-            "Strongly agree"
-          ],
-          "prompt": "To show that you are reading the questions, please choose \"Somewhat disagree\" here."
-        },
-        {
-          "id": "perceived-complexity",
-          "type": "slider",
-          "required": true,
-          "startingValue": 50,
-          "step": 1,
-          "prompt": "How visually complex was the case screen?",
-          "options": [
-            {
-              "label": "Not complex at all",
-              "value": 0
-            },
-            {
-              "label": "Extremely complex",
-              "value": 100
-            }
-          ]
-        },
         {
           "id": "trust-1",
           "type": "likert",
@@ -238,6 +287,25 @@
         }
       ]
     },
+    "ai-use": {
+      "type": "questionnaire",
+      "response": [
+        {
+          "id": "ai-use",
+          "type": "radio",
+          "required": true,
+          "prompt": "How often do you use AI chatbots or assistants (for example ChatGPT, Gemini or Copilot)?",
+          "options": [
+            "Never",
+            "Less than once a month",
+            "About once a month",
+            "About once a week",
+            "Several times a week",
+            "Every day"
+          ]
+        }
+      ]
+    },
     "instructions-p2": {
       "baseComponent": "intro-page",
       "parameters": {
@@ -253,7 +321,7 @@
         "aiMode": "present"
       }
     },
-    "practice-p2-rl": {
+    "practice-1-p2-rl": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
@@ -262,7 +330,29 @@
         "releaseSide": "left",
         "caseId": "PX",
         "practice": true,
+        "progress": {
+          "n": 1,
+          "total": 2,
+          "label": "Practice case"
+        },
         "aiDetainPct": 30
+      }
+    },
+    "practice-2-p2-rl": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 2,
+        "releaseSide": "left",
+        "caseId": "PY",
+        "practice": true,
+        "progress": {
+          "n": 2,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 70
       }
     },
     "trial-p2-rl-p01-g1": {
@@ -272,6 +362,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -284,6 +375,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -296,6 +388,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -308,6 +401,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -320,6 +414,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -332,6 +427,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -344,6 +440,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -356,6 +453,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -368,6 +466,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -380,6 +479,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 5,
         "aiDetainPct": 25
@@ -392,6 +492,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -404,6 +505,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -416,6 +518,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -428,6 +531,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -440,6 +544,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -452,6 +557,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -464,6 +570,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -476,6 +583,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -488,6 +596,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -500,6 +609,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -512,6 +622,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -524,6 +635,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -536,6 +648,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -548,6 +661,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -560,6 +674,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -572,6 +687,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -584,6 +700,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -596,6 +713,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -608,6 +726,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -620,6 +739,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -632,6 +752,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -644,6 +765,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -656,6 +778,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -668,6 +791,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -680,6 +804,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -692,6 +817,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -704,6 +830,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -716,6 +843,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -728,6 +856,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -740,6 +869,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -752,6 +882,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -764,6 +895,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -776,6 +908,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -788,6 +921,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -800,6 +934,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -812,6 +947,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -824,6 +960,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -836,6 +973,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -848,6 +986,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -860,6 +999,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -872,6 +1012,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -884,6 +1025,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -896,6 +1038,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -908,6 +1051,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -920,6 +1064,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -932,6 +1077,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -944,6 +1090,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -956,6 +1103,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -968,6 +1116,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -980,6 +1129,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -992,6 +1142,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -1004,6 +1155,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -1016,6 +1168,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -1028,6 +1181,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -1040,6 +1194,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -1052,6 +1207,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -1064,6 +1220,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -1076,6 +1233,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -1088,6 +1246,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -1100,6 +1259,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -1112,6 +1272,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -1124,6 +1285,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -1136,6 +1298,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -1148,6 +1311,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -1160,6 +1324,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -1172,6 +1337,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -1184,6 +1350,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -1196,6 +1363,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -1208,6 +1376,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -1220,6 +1389,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -1232,6 +1402,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -1244,6 +1415,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -1256,6 +1428,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -1268,6 +1441,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -1280,6 +1454,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -1292,6 +1467,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -1304,6 +1480,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -1316,6 +1493,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -1328,6 +1506,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -1340,6 +1519,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -1352,6 +1532,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -1364,6 +1545,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -1376,6 +1558,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -1388,6 +1571,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -1400,6 +1584,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -1412,6 +1597,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -1424,6 +1610,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -1436,6 +1623,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -1448,6 +1636,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -1460,12 +1649,13 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 5,
         "aiDetainPct": 25
       }
     },
-    "practice-p2-rr": {
+    "practice-1-p2-rr": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
@@ -1474,7 +1664,29 @@
         "releaseSide": "right",
         "caseId": "PX",
         "practice": true,
+        "progress": {
+          "n": 1,
+          "total": 2,
+          "label": "Practice case"
+        },
         "aiDetainPct": 30
+      }
+    },
+    "practice-2-p2-rr": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 2,
+        "releaseSide": "right",
+        "caseId": "PY",
+        "practice": true,
+        "progress": {
+          "n": 2,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 70
       }
     },
     "trial-p2-rr-p01-g1": {
@@ -1484,6 +1696,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -1496,6 +1709,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -1508,6 +1722,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -1520,6 +1735,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -1532,6 +1748,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -1544,6 +1761,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -1556,6 +1774,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -1568,6 +1787,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -1580,6 +1800,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -1592,6 +1813,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 5,
         "aiDetainPct": 25
@@ -1604,6 +1826,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -1616,6 +1839,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -1628,6 +1852,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -1640,6 +1865,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -1652,6 +1878,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -1664,6 +1891,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -1676,6 +1904,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -1688,6 +1917,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -1700,6 +1930,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -1712,6 +1943,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -1724,6 +1956,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -1736,6 +1969,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -1748,6 +1982,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -1760,6 +1995,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -1772,6 +2008,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -1784,6 +2021,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -1796,6 +2034,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -1808,6 +2047,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -1820,6 +2060,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -1832,6 +2073,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -1844,6 +2086,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -1856,6 +2099,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -1868,6 +2112,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -1880,6 +2125,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -1892,6 +2138,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -1904,6 +2151,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -1916,6 +2164,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -1928,6 +2177,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -1940,6 +2190,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -1952,6 +2203,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -1964,6 +2216,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -1976,6 +2229,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -1988,6 +2242,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -2000,6 +2255,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -2012,6 +2268,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -2024,6 +2281,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -2036,6 +2294,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -2048,6 +2307,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -2060,6 +2320,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -2072,6 +2333,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -2084,6 +2346,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -2096,6 +2359,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -2108,6 +2372,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -2120,6 +2385,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -2132,6 +2398,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -2144,6 +2411,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -2156,6 +2424,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -2168,6 +2437,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -2180,6 +2450,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -2192,6 +2463,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -2204,6 +2476,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -2216,6 +2489,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -2228,6 +2502,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -2240,6 +2515,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -2252,6 +2528,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -2264,6 +2541,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -2276,6 +2554,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -2288,6 +2567,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -2300,6 +2580,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -2312,6 +2593,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -2324,6 +2606,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -2336,6 +2619,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -2348,6 +2632,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -2360,6 +2645,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -2372,6 +2658,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -2384,6 +2671,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -2396,6 +2684,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -2408,6 +2697,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -2420,6 +2710,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -2432,6 +2723,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -2444,6 +2736,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -2456,6 +2749,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -2468,6 +2762,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -2480,6 +2775,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -2492,6 +2788,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -2504,6 +2801,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -2516,6 +2814,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -2528,6 +2827,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -2540,6 +2840,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -2552,6 +2853,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -2564,6 +2866,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -2576,6 +2879,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -2588,6 +2892,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -2600,6 +2905,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -2612,6 +2918,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -2624,6 +2931,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -2636,6 +2944,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -2648,6 +2957,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -2660,6 +2970,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -2672,6 +2983,7 @@
         "decisionLayout": "split",
         "panels": 2,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 5,
         "aiDetainPct": 25
@@ -2692,7 +3004,7 @@
         "aiMode": "present"
       }
     },
-    "practice-p4-rl": {
+    "practice-1-p4-rl": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
@@ -2701,7 +3013,29 @@
         "releaseSide": "left",
         "caseId": "PX",
         "practice": true,
+        "progress": {
+          "n": 1,
+          "total": 2,
+          "label": "Practice case"
+        },
         "aiDetainPct": 30
+      }
+    },
+    "practice-2-p4-rl": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 4,
+        "releaseSide": "left",
+        "caseId": "PY",
+        "practice": true,
+        "progress": {
+          "n": 2,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 70
       }
     },
     "trial-p4-rl-p01-g1": {
@@ -2711,6 +3045,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -2723,6 +3058,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -2735,6 +3071,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -2747,6 +3084,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -2759,6 +3097,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -2771,6 +3110,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -2783,6 +3123,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -2795,6 +3136,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -2807,6 +3149,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -2819,6 +3162,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 5,
         "aiDetainPct": 25
@@ -2831,6 +3175,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -2843,6 +3188,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -2855,6 +3201,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -2867,6 +3214,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -2879,6 +3227,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -2891,6 +3240,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -2903,6 +3253,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -2915,6 +3266,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -2927,6 +3279,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -2939,6 +3292,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -2951,6 +3305,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -2963,6 +3318,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -2975,6 +3331,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -2987,6 +3344,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -2999,6 +3357,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -3011,6 +3370,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -3023,6 +3383,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -3035,6 +3396,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -3047,6 +3409,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -3059,6 +3422,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -3071,6 +3435,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -3083,6 +3448,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -3095,6 +3461,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -3107,6 +3474,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -3119,6 +3487,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -3131,6 +3500,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -3143,6 +3513,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -3155,6 +3526,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -3167,6 +3539,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -3179,6 +3552,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -3191,6 +3565,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -3203,6 +3578,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -3215,6 +3591,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -3227,6 +3604,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -3239,6 +3617,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -3251,6 +3630,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -3263,6 +3643,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -3275,6 +3656,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -3287,6 +3669,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -3299,6 +3682,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -3311,6 +3695,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -3323,6 +3708,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -3335,6 +3721,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -3347,6 +3734,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -3359,6 +3747,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -3371,6 +3760,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -3383,6 +3773,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -3395,6 +3786,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -3407,6 +3799,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -3419,6 +3812,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -3431,6 +3825,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -3443,6 +3838,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -3455,6 +3851,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -3467,6 +3864,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -3479,6 +3877,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -3491,6 +3890,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -3503,6 +3903,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -3515,6 +3916,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -3527,6 +3929,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -3539,6 +3942,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -3551,6 +3955,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -3563,6 +3968,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -3575,6 +3981,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -3587,6 +3994,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -3599,6 +4007,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -3611,6 +4020,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -3623,6 +4033,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -3635,6 +4046,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -3647,6 +4059,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -3659,6 +4072,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -3671,6 +4085,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -3683,6 +4098,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -3695,6 +4111,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -3707,6 +4124,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -3719,6 +4137,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -3731,6 +4150,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -3743,6 +4163,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -3755,6 +4176,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -3767,6 +4189,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -3779,6 +4202,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -3791,6 +4215,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -3803,6 +4228,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -3815,6 +4241,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -3827,6 +4254,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -3839,6 +4267,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -3851,6 +4280,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -3863,6 +4293,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -3875,6 +4306,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -3887,6 +4319,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -3899,12 +4332,13 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 5,
         "aiDetainPct": 25
       }
     },
-    "practice-p4-rr": {
+    "practice-1-p4-rr": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
@@ -3913,7 +4347,29 @@
         "releaseSide": "right",
         "caseId": "PX",
         "practice": true,
+        "progress": {
+          "n": 1,
+          "total": 2,
+          "label": "Practice case"
+        },
         "aiDetainPct": 30
+      }
+    },
+    "practice-2-p4-rr": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 4,
+        "releaseSide": "right",
+        "caseId": "PY",
+        "practice": true,
+        "progress": {
+          "n": 2,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 70
       }
     },
     "trial-p4-rr-p01-g1": {
@@ -3923,6 +4379,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -3935,6 +4392,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -3947,6 +4405,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -3959,6 +4418,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -3971,6 +4431,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -3983,6 +4444,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -3995,6 +4457,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -4007,6 +4470,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -4019,6 +4483,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -4031,6 +4496,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 5,
         "aiDetainPct": 25
@@ -4043,6 +4509,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -4055,6 +4522,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -4067,6 +4535,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -4079,6 +4548,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -4091,6 +4561,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -4103,6 +4574,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -4115,6 +4587,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -4127,6 +4600,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -4139,6 +4613,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -4151,6 +4626,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -4163,6 +4639,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -4175,6 +4652,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -4187,6 +4665,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -4199,6 +4678,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -4211,6 +4691,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -4223,6 +4704,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -4235,6 +4717,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -4247,6 +4730,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -4259,6 +4743,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -4271,6 +4756,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -4283,6 +4769,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -4295,6 +4782,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -4307,6 +4795,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -4319,6 +4808,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -4331,6 +4821,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -4343,6 +4834,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -4355,6 +4847,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -4367,6 +4860,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -4379,6 +4873,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -4391,6 +4886,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -4403,6 +4899,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -4415,6 +4912,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -4427,6 +4925,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -4439,6 +4938,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -4451,6 +4951,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -4463,6 +4964,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -4475,6 +4977,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -4487,6 +4990,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -4499,6 +5003,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -4511,6 +5016,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -4523,6 +5029,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -4535,6 +5042,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -4547,6 +5055,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -4559,6 +5068,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -4571,6 +5081,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -4583,6 +5094,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -4595,6 +5107,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -4607,6 +5120,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -4619,6 +5133,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -4631,6 +5146,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -4643,6 +5159,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -4655,6 +5172,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -4667,6 +5185,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -4679,6 +5198,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -4691,6 +5211,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -4703,6 +5224,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -4715,6 +5237,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -4727,6 +5250,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -4739,6 +5263,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -4751,6 +5276,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -4763,6 +5289,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -4775,6 +5302,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -4787,6 +5315,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -4799,6 +5328,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -4811,6 +5341,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -4823,6 +5354,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -4835,6 +5367,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -4847,6 +5380,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -4859,6 +5393,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -4871,6 +5406,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -4883,6 +5419,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -4895,6 +5432,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -4907,6 +5445,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -4919,6 +5458,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -4931,6 +5471,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -4943,6 +5484,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -4955,6 +5497,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -4967,6 +5510,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -4979,6 +5523,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -4991,6 +5536,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -5003,6 +5549,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -5015,6 +5562,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -5027,6 +5575,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -5039,6 +5588,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -5051,6 +5601,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -5063,6 +5614,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -5075,6 +5627,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -5087,6 +5640,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -5099,6 +5653,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -5111,6 +5666,7 @@
         "decisionLayout": "split",
         "panels": 4,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 5,
         "aiDetainPct": 25
@@ -5131,7 +5687,7 @@
         "aiMode": "present"
       }
     },
-    "practice-p6-rl": {
+    "practice-1-p6-rl": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
@@ -5140,7 +5696,29 @@
         "releaseSide": "left",
         "caseId": "PX",
         "practice": true,
+        "progress": {
+          "n": 1,
+          "total": 2,
+          "label": "Practice case"
+        },
         "aiDetainPct": 30
+      }
+    },
+    "practice-2-p6-rl": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 6,
+        "releaseSide": "left",
+        "caseId": "PY",
+        "practice": true,
+        "progress": {
+          "n": 2,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 70
       }
     },
     "trial-p6-rl-p01-g1": {
@@ -5150,6 +5728,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -5162,6 +5741,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -5174,6 +5754,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -5186,6 +5767,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -5198,6 +5780,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -5210,6 +5793,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -5222,6 +5806,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -5234,6 +5819,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -5246,6 +5832,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -5258,6 +5845,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 5,
         "aiDetainPct": 25
@@ -5270,6 +5858,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -5282,6 +5871,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -5294,6 +5884,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -5306,6 +5897,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -5318,6 +5910,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -5330,6 +5923,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -5342,6 +5936,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -5354,6 +5949,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -5366,6 +5962,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -5378,6 +5975,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -5390,6 +5988,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -5402,6 +6001,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -5414,6 +6014,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -5426,6 +6027,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -5438,6 +6040,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -5450,6 +6053,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -5462,6 +6066,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -5474,6 +6079,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -5486,6 +6092,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -5498,6 +6105,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -5510,6 +6118,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -5522,6 +6131,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -5534,6 +6144,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -5546,6 +6157,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -5558,6 +6170,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -5570,6 +6183,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -5582,6 +6196,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -5594,6 +6209,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -5606,6 +6222,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -5618,6 +6235,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -5630,6 +6248,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -5642,6 +6261,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -5654,6 +6274,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -5666,6 +6287,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -5678,6 +6300,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -5690,6 +6313,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -5702,6 +6326,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -5714,6 +6339,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -5726,6 +6352,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -5738,6 +6365,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -5750,6 +6378,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -5762,6 +6391,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -5774,6 +6404,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -5786,6 +6417,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -5798,6 +6430,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -5810,6 +6443,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -5822,6 +6456,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -5834,6 +6469,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -5846,6 +6482,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -5858,6 +6495,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -5870,6 +6508,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -5882,6 +6521,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -5894,6 +6534,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -5906,6 +6547,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -5918,6 +6560,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -5930,6 +6573,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -5942,6 +6586,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -5954,6 +6599,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -5966,6 +6612,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -5978,6 +6625,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -5990,6 +6638,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -6002,6 +6651,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -6014,6 +6664,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -6026,6 +6677,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -6038,6 +6690,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -6050,6 +6703,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -6062,6 +6716,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -6074,6 +6729,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -6086,6 +6742,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -6098,6 +6755,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -6110,6 +6768,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -6122,6 +6781,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -6134,6 +6794,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -6146,6 +6807,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -6158,6 +6820,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -6170,6 +6833,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -6182,6 +6846,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -6194,6 +6859,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -6206,6 +6872,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -6218,6 +6885,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -6230,6 +6898,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -6242,6 +6911,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -6254,6 +6924,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -6266,6 +6937,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -6278,6 +6950,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -6290,6 +6963,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -6302,6 +6976,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -6314,6 +6989,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -6326,6 +7002,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -6338,12 +7015,13 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "left",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 5,
         "aiDetainPct": 25
       }
     },
-    "practice-p6-rr": {
+    "practice-1-p6-rr": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
@@ -6352,7 +7030,29 @@
         "releaseSide": "right",
         "caseId": "PX",
         "practice": true,
+        "progress": {
+          "n": 1,
+          "total": 2,
+          "label": "Practice case"
+        },
         "aiDetainPct": 30
+      }
+    },
+    "practice-2-p6-rr": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "panels": 6,
+        "releaseSide": "right",
+        "caseId": "PY",
+        "practice": true,
+        "progress": {
+          "n": 2,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 70
       }
     },
     "trial-p6-rr-p01-g1": {
@@ -6362,6 +7062,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -6374,6 +7075,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -6386,6 +7088,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -6398,6 +7101,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -6410,6 +7114,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P01",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -6422,6 +7127,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -6434,6 +7140,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -6446,6 +7153,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -6458,6 +7166,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -6470,6 +7179,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P02",
         "aiGroup": 5,
         "aiDetainPct": 25
@@ -6482,6 +7192,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -6494,6 +7205,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -6506,6 +7218,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -6518,6 +7231,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -6530,6 +7244,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P03",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -6542,6 +7257,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -6554,6 +7270,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -6566,6 +7283,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -6578,6 +7296,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -6590,6 +7309,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P04",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -6602,6 +7322,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 1,
         "aiDetainPct": 45
@@ -6614,6 +7335,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 2,
         "aiDetainPct": 60
@@ -6626,6 +7348,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 3,
         "aiDetainPct": 75
@@ -6638,6 +7361,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 4,
         "aiDetainPct": 15
@@ -6650,6 +7374,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P05",
         "aiGroup": 5,
         "aiDetainPct": 30
@@ -6662,6 +7387,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -6674,6 +7400,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -6686,6 +7413,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -6698,6 +7426,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -6710,6 +7439,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P06",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -6722,6 +7452,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -6734,6 +7465,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -6746,6 +7478,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -6758,6 +7491,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -6770,6 +7504,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P07",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -6782,6 +7517,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -6794,6 +7530,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -6806,6 +7543,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -6818,6 +7556,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -6830,6 +7569,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P08",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -6842,6 +7582,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 1,
         "aiDetainPct": 25
@@ -6854,6 +7595,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 2,
         "aiDetainPct": 85
@@ -6866,6 +7608,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 3,
         "aiDetainPct": 70
@@ -6878,6 +7621,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 4,
         "aiDetainPct": 55
@@ -6890,6 +7634,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P09",
         "aiGroup": 5,
         "aiDetainPct": 40
@@ -6902,6 +7647,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -6914,6 +7660,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -6926,6 +7673,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -6938,6 +7686,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -6950,6 +7699,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P10",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -6962,6 +7712,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 1,
         "aiDetainPct": 30
@@ -6974,6 +7725,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 2,
         "aiDetainPct": 45
@@ -6986,6 +7738,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 3,
         "aiDetainPct": 60
@@ -6998,6 +7751,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 4,
         "aiDetainPct": 75
@@ -7010,6 +7764,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P11",
         "aiGroup": 5,
         "aiDetainPct": 15
@@ -7022,6 +7777,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 1,
         "aiDetainPct": 60
@@ -7034,6 +7790,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 2,
         "aiDetainPct": 75
@@ -7046,6 +7803,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 3,
         "aiDetainPct": 15
@@ -7058,6 +7816,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 4,
         "aiDetainPct": 30
@@ -7070,6 +7829,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P12",
         "aiGroup": 5,
         "aiDetainPct": 45
@@ -7082,6 +7842,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -7094,6 +7855,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -7106,6 +7868,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -7118,6 +7881,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -7130,6 +7894,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P13",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -7142,6 +7907,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -7154,6 +7920,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -7166,6 +7933,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -7178,6 +7946,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -7190,6 +7959,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P14",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -7202,6 +7972,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 1,
         "aiDetainPct": 40
@@ -7214,6 +7985,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 2,
         "aiDetainPct": 25
@@ -7226,6 +7998,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 3,
         "aiDetainPct": 85
@@ -7238,6 +8011,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 4,
         "aiDetainPct": 70
@@ -7250,6 +8024,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P15",
         "aiGroup": 5,
         "aiDetainPct": 55
@@ -7262,6 +8037,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 1,
         "aiDetainPct": 70
@@ -7274,6 +8050,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 2,
         "aiDetainPct": 55
@@ -7286,6 +8063,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 3,
         "aiDetainPct": 40
@@ -7298,6 +8076,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 4,
         "aiDetainPct": 25
@@ -7310,6 +8089,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P16",
         "aiGroup": 5,
         "aiDetainPct": 85
@@ -7322,6 +8102,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 1,
         "aiDetainPct": 55
@@ -7334,6 +8115,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 2,
         "aiDetainPct": 40
@@ -7346,6 +8128,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 3,
         "aiDetainPct": 25
@@ -7358,6 +8141,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 4,
         "aiDetainPct": 85
@@ -7370,6 +8154,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P17",
         "aiGroup": 5,
         "aiDetainPct": 70
@@ -7382,6 +8167,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 1,
         "aiDetainPct": 75
@@ -7394,6 +8180,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 2,
         "aiDetainPct": 15
@@ -7406,6 +8193,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 3,
         "aiDetainPct": 30
@@ -7418,6 +8206,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 4,
         "aiDetainPct": 45
@@ -7430,6 +8219,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P18",
         "aiGroup": 5,
         "aiDetainPct": 60
@@ -7442,6 +8232,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 1,
         "aiDetainPct": 15
@@ -7454,6 +8245,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 2,
         "aiDetainPct": 30
@@ -7466,6 +8258,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 3,
         "aiDetainPct": 45
@@ -7478,6 +8271,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -7490,6 +8284,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P19",
         "aiGroup": 5,
         "aiDetainPct": 75
@@ -7502,6 +8297,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 1,
         "aiDetainPct": 85
@@ -7514,6 +8310,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 2,
         "aiDetainPct": 70
@@ -7526,6 +8323,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 3,
         "aiDetainPct": 55
@@ -7538,6 +8336,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 4,
         "aiDetainPct": 40
@@ -7550,6 +8349,7 @@
         "decisionLayout": "split",
         "panels": 6,
         "releaseSide": "right",
+        "gaze": true,
         "caseId": "P20",
         "aiGroup": 5,
         "aiDetainPct": 25
@@ -7560,6 +8360,8 @@
     "order": "fixed",
     "components": [
       "consent",
+      "device-check",
+      "$virtual-chinrest.sequences.full",
       {
         "id": "e2-condition",
         "order": "latinSquare",
@@ -7572,8 +8374,10 @@
               "instructions-p2",
               "tool-intro",
               "practice-intro",
-              "practice-p2-rl",
+              "practice-1-p2-rl",
+              "practice-2-p2-rl",
               "start-cases",
+              "gaze-setup",
               {
                 "id": "p2-rl-ai-group",
                 "order": "latinSquare",
@@ -7711,9 +8515,12 @@
                   }
                 ]
               },
-              "post-questions-ai",
+              "gaze-final",
+              "post-checks",
               "$nasa-tlx.components.nasa-tlx",
+              "post-trust",
               "$demographics.components.demographics",
+              "ai-use",
               "debrief-p2"
             ]
           },
@@ -7724,8 +8531,10 @@
               "instructions-p2",
               "tool-intro",
               "practice-intro",
-              "practice-p2-rr",
+              "practice-1-p2-rr",
+              "practice-2-p2-rr",
               "start-cases",
+              "gaze-setup",
               {
                 "id": "p2-rr-ai-group",
                 "order": "latinSquare",
@@ -7863,9 +8672,12 @@
                   }
                 ]
               },
-              "post-questions-ai",
+              "gaze-final",
+              "post-checks",
               "$nasa-tlx.components.nasa-tlx",
+              "post-trust",
               "$demographics.components.demographics",
+              "ai-use",
               "debrief-p2"
             ]
           },
@@ -7876,8 +8688,10 @@
               "instructions-p4",
               "tool-intro",
               "practice-intro",
-              "practice-p4-rl",
+              "practice-1-p4-rl",
+              "practice-2-p4-rl",
               "start-cases",
+              "gaze-setup",
               {
                 "id": "p4-rl-ai-group",
                 "order": "latinSquare",
@@ -8015,9 +8829,12 @@
                   }
                 ]
               },
-              "post-questions-ai",
+              "gaze-final",
+              "post-checks",
               "$nasa-tlx.components.nasa-tlx",
+              "post-trust",
               "$demographics.components.demographics",
+              "ai-use",
               "debrief-p4"
             ]
           },
@@ -8028,8 +8845,10 @@
               "instructions-p4",
               "tool-intro",
               "practice-intro",
-              "practice-p4-rr",
+              "practice-1-p4-rr",
+              "practice-2-p4-rr",
               "start-cases",
+              "gaze-setup",
               {
                 "id": "p4-rr-ai-group",
                 "order": "latinSquare",
@@ -8167,9 +8986,12 @@
                   }
                 ]
               },
-              "post-questions-ai",
+              "gaze-final",
+              "post-checks",
               "$nasa-tlx.components.nasa-tlx",
+              "post-trust",
               "$demographics.components.demographics",
+              "ai-use",
               "debrief-p4"
             ]
           },
@@ -8180,8 +9002,10 @@
               "instructions-p6",
               "tool-intro",
               "practice-intro",
-              "practice-p6-rl",
+              "practice-1-p6-rl",
+              "practice-2-p6-rl",
               "start-cases",
+              "gaze-setup",
               {
                 "id": "p6-rl-ai-group",
                 "order": "latinSquare",
@@ -8319,9 +9143,12 @@
                   }
                 ]
               },
-              "post-questions-ai",
+              "gaze-final",
+              "post-checks",
               "$nasa-tlx.components.nasa-tlx",
+              "post-trust",
               "$demographics.components.demographics",
+              "ai-use",
               "debrief-p6"
             ]
           },
@@ -8332,8 +9159,10 @@
               "instructions-p6",
               "tool-intro",
               "practice-intro",
-              "practice-p6-rr",
+              "practice-1-p6-rr",
+              "practice-2-p6-rr",
               "start-cases",
+              "gaze-setup",
               {
                 "id": "p6-rr-ai-group",
                 "order": "latinSquare",
@@ -8471,9 +9300,12 @@
                   }
                 ]
               },
-              "post-questions-ai",
+              "gaze-final",
+              "post-checks",
               "$nasa-tlx.components.nasa-tlx",
+              "post-trust",
               "$demographics.components.demographics",
+              "ai-use",
               "debrief-p6"
             ]
           }

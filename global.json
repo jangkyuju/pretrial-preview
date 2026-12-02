@@ -12,6 +12,11 @@
     "pretrial-ex-a2",
     "pretrial-ex-a3",
     "pretrial-ex-a4",
+    "pretrial-e3",
+    "pretrial-a3",
+    "pretrial-gaze-pilot",
+    "pretrial-gaze-pilot-preview",
+    "pretrial-showcase",
     "tutorial",
     "tutorial-replication",
     "demo-html",
@@ -101,6 +106,21 @@
     },
     "pretrial-ex-a4": {
       "path": "pretrial-ex-a4/config.json"
+    },
+    "pretrial-e3": {
+      "path": "pretrial-e3/config.json"
+    },
+    "pretrial-a3": {
+      "path": "pretrial-a3/config.json"
+    },
+    "pretrial-gaze-pilot": {
+      "path": "pretrial-gaze-pilot/config.json"
+    },
+    "pretrial-gaze-pilot-preview": {
+      "path": "pretrial-gaze-pilot-preview/config.json"
+    },
+    "pretrial-showcase": {
+      "path": "pretrial-showcase/config.json"
     },
     "tutorial": {
       "path": "tutorial/config.json"

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.4.4/src/parser/StudyConfigSchema.json",
+  "studyMetadata": {
+    "title": "Pretrial RealEye check (preview, short timings)",
+    "version": "preview-2",
+    "authors": [
+      "[study authors]"
+    ],
+    "date": "2026-11-28",
+    "description": "Design preview, not for participants: the RealEye check alone with very short timings.",
+    "organizations": [
+      "[organization]"
+    ]
+  },
+  "uiConfig": {
+    "contactEmail": "[contact]",
+    "logoPath": "revisitAssets/revisitLogoSquare.svg",
+    "withProgressBar": false,
+    "withSidebar": false,
+    "showTitleBar": false,
+    "nextOnEnter": false,
+    "autoDownloadStudy": false,
+    "windowEventDebounceTime": 16,
+    "studyEndMsg": "Thank you. Your responses have been recorded."
+  },
+  "studyRules": {
+    "devices": {
+      "allowed": [
+        "desktop"
+      ],
+      "blockedMessage": "This study can only be taken on a desktop or laptop computer with a webcam."
+    },
+    "inputs": {
+      "allowed": [
+        "mouse"
+      ],
+      "blockedMessage": "This study requires a mouse or trackpad."
+    }
+  },
+  "components": {
+    "pilot": {
+      "type": "react-component",
+      "path": "pretrial-gaze-pilot/assets/GazePilot.tsx",
+      "parameters": {
+        "practiceCases": [
+          "P03",
+          "P10",
+          "P17"
+        ],
+        "releaseSide": "left",
+        "aiGroup": 1,
+        "quick": true
+      },
+      "response": [
+        {
+          "id": "pilot",
+          "prompt": "Pilot",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true
+        }
+      ],
+      "nextButtonLocation": "belowStimulus"
+    }
+  },
+  "sequence": {
+    "order": "fixed",
+    "components": [
+      "pilot"
+    ]
+  }
+}

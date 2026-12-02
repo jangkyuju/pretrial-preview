@@ -1,0 +1,6319 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.4.4/src/parser/StudyConfigSchema.json",
+  "studyMetadata": {
+    "title": "Pretrial E3 Visual complexity",
+    "version": "pretrial-2026-12-01",
+    "authors": [
+      "[study authors]"
+    ],
+    "date": "2026-11-28",
+    "description": "E3 Visual complexity: levels Low (Control), High, between subjects (one level per participant; Release button on the left or the right of the decision bar, counterbalanced). Full online session with webcam eye tracking (RealEye, live, no video kept): consent, device check, screen calibration, instructions, 2 practice cases, eye-tracker calibration and validation, 20 cases (decision + confidence 0-100; dot check every 5 cases, break after case 10), final validation, post-task questions (manipulation and attention checks, mental effort, complexity), NASA-TLX, trust and strategy, demographics, AI-use frequency, debriefing. Consent and debriefing are placeholders until IRB approval.",
+    "organizations": [
+      "[organization]"
+    ]
+  },
+  "uiConfig": {
+    "contactEmail": "[contact]",
+    "logoPath": "revisitAssets/revisitLogoSquare.svg",
+    "withProgressBar": false,
+    "withSidebar": false,
+    "showTitleBar": false,
+    "nextOnEnter": false,
+    "autoDownloadStudy": false,
+    "studyEndMsg": "Thank you. Your responses have been recorded. You can close this window now.\n\n<a href=\"../experiments/index.html\" style=\"display:inline-block;margin-top:12px;padding:10px 20px;border-radius:8px;background:#2b64b8;color:#ffffff;font-weight:600;text-decoration:none\">&larr; Back to all experiments</a>"
+  },
+  "studyRules": {
+    "devices": {
+      "allowed": [
+        "desktop"
+      ],
+      "blockedMessage": "This study can only be taken on a desktop or laptop computer with a webcam."
+    },
+    "inputs": {
+      "allowed": [
+        "mouse"
+      ],
+      "blockedMessage": "This study requires a mouse or trackpad."
+    }
+  },
+  "importedLibraries": [
+    "demographics",
+    "nasa-tlx",
+    "virtual-chinrest"
+  ],
+  "baseComponents": {
+    "pretrial-trial": {
+      "type": "react-component",
+      "path": "pretrial-a1/assets/PretrialTrial.tsx",
+      "response": [
+        {
+          "id": "trial",
+          "prompt": "Decision",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true
+        },
+        {
+          "id": "trialData",
+          "prompt": "Trial data",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true,
+          "required": false
+        }
+      ]
+    },
+    "intro-page": {
+      "type": "react-component",
+      "path": "pretrial-a1/assets/IntroPage.tsx",
+      "response": []
+    },
+    "gaze-step": {
+      "type": "react-component",
+      "path": "pretrial-a1/assets/GazeStep.tsx",
+      "response": [
+        {
+          "id": "gaze",
+          "prompt": "Eye tracking",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true
+        }
+      ]
+    }
+  },
+  "components": {
+    "consent": {
+      "type": "react-component",
+      "path": "pretrial-a1/assets/IntroPage.tsx",
+      "parameters": {
+        "page": "consent",
+        "gaze": true
+      },
+      "response": [
+        {
+          "id": "consent",
+          "prompt": "Consent",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true
+        }
+      ]
+    },
+    "device-check": {
+      "type": "questionnaire",
+      "response": [
+        {
+          "id": "glasses",
+          "prompt": "Are you wearing glasses right now?",
+          "type": "radio",
+          "options": [
+            "Yes",
+            "No (or contact lenses)"
+          ],
+          "required": true
+        },
+        {
+          "id": "pointer",
+          "prompt": "What are you using to move the pointer?",
+          "type": "radio",
+          "options": [
+            "Mouse",
+            "Trackpad / touchpad",
+            "Other"
+          ],
+          "required": true
+        },
+        {
+          "id": "camera",
+          "prompt": "Which camera will you use?",
+          "type": "radio",
+          "options": [
+            "Built-in laptop camera",
+            "External webcam"
+          ],
+          "required": true
+        },
+        {
+          "id": "light",
+          "prompt": "Where is the main light in your room?",
+          "type": "radio",
+          "options": [
+            "In front of me / overhead",
+            "Behind me (e.g. a window behind)",
+            "To one side",
+            "Not sure"
+          ],
+          "required": true
+        }
+      ]
+    },
+    "tool-intro": {
+      "baseComponent": "intro-page",
+      "parameters": {
+        "page": "tool"
+      }
+    },
+    "practice-intro": {
+      "baseComponent": "intro-page",
+      "parameters": {
+        "page": "practice",
+        "practiceCount": 2
+      }
+    },
+    "start-cases": {
+      "baseComponent": "intro-page",
+      "parameters": {
+        "page": "start",
+        "practiceCount": 2,
+        "gaze": true
+      }
+    },
+    "gaze-setup": {
+      "baseComponent": "gaze-step",
+      "parameters": {
+        "step": "setup"
+      }
+    },
+    "gaze-final": {
+      "baseComponent": "gaze-step",
+      "parameters": {
+        "step": "final"
+      }
+    },
+    "post-checks": {
+      "type": "questionnaire",
+      "response": [
+        {
+          "id": "manipulation-check",
+          "type": "radio",
+          "prompt": "How were the charts in the panels drawn?",
+          "options": [
+            "Simple bar charts in one style, with the defendant's group in blue",
+            "Different chart types with many colours and a legend"
+          ],
+          "required": true
+        },
+        {
+          "id": "attention-check",
+          "type": "radio",
+          "required": true,
+          "options": [
+            "Strongly disagree",
+            "Somewhat disagree",
+            "Neither agree nor disagree",
+            "Somewhat agree",
+            "Strongly agree"
+          ],
+          "prompt": "To show that you are reading the questions, please choose \"Somewhat disagree\" here."
+        },
+        {
+          "id": "mental-effort",
+          "type": "likert",
+          "numItems": 9,
+          "required": true,
+          "prompt": "How much mental effort did you invest in deciding the cases?",
+          "leftLabel": "Very, very low mental effort",
+          "rightLabel": "Very, very high mental effort"
+        },
+        {
+          "id": "perceived-complexity",
+          "type": "slider",
+          "required": true,
+          "step": 1,
+          "hideHandleUntilAnswered": true,
+          "prompt": "How visually complex was the case screen?",
+          "options": [
+            {
+              "label": "Not complex at all",
+              "value": 0
+            },
+            {
+              "label": "Extremely complex",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "post-strategy": {
+      "type": "questionnaire",
+      "response": [
+        {
+          "id": "strategy",
+          "type": "longText",
+          "required": false,
+          "prompt": "In a sentence or two, how did you make your decisions?"
+        }
+      ]
+    },
+    "post-trust": {
+      "type": "questionnaire",
+      "response": [
+        {
+          "id": "trust-1",
+          "type": "likert",
+          "numItems": 7,
+          "required": true,
+          "prompt": "I trusted RiskScore's recommendations.",
+          "leftLabel": "Strongly disagree",
+          "rightLabel": "Strongly agree"
+        },
+        {
+          "id": "trust-2",
+          "type": "likert",
+          "numItems": 7,
+          "required": true,
+          "prompt": "RiskScore's recommendations were accurate.",
+          "leftLabel": "Strongly disagree",
+          "rightLabel": "Strongly agree"
+        },
+        {
+          "id": "trust-3",
+          "type": "likert",
+          "numItems": 7,
+          "required": true,
+          "prompt": "I relied on RiskScore when I made my decisions.",
+          "leftLabel": "Strongly disagree",
+          "rightLabel": "Strongly agree"
+        },
+        {
+          "id": "strategy",
+          "type": "longText",
+          "required": false,
+          "prompt": "In a sentence or two, how did you make your decisions?"
+        }
+      ]
+    },
+    "ai-use": {
+      "type": "questionnaire",
+      "response": [
+        {
+          "id": "ai-use",
+          "type": "radio",
+          "required": true,
+          "prompt": "How often do you use AI chatbots or assistants (for example ChatGPT, Gemini or Copilot)?",
+          "options": [
+            "Never",
+            "Less than once a month",
+            "About once a month",
+            "About once a week",
+            "Several times a week",
+            "Every day"
+          ]
+        }
+      ]
+    },
+    "instructions-low": {
+      "baseComponent": "intro-page",
+      "parameters": {
+        "page": "instructions",
+        "aiMode": "present",
+        "complexity": "low",
+        "decisionLayout": "split"
+      }
+    },
+    "debrief-low": {
+      "baseComponent": "intro-page",
+      "parameters": {
+        "page": "debrief",
+        "aiMode": "present"
+      }
+    },
+    "practice-1-low-rl": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "caseId": "PX",
+        "practice": true,
+        "progress": {
+          "n": 1,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 30
+      }
+    },
+    "practice-2-low-rl": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "caseId": "PY",
+        "practice": true,
+        "progress": {
+          "n": 2,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rl-p01-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 1,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rl-p01-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 2,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rl-p01-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 3,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rl-p01-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 4,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rl-p01-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 5,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rl-p02-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 1,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rl-p02-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 2,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rl-p02-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 3,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rl-p02-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 4,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rl-p02-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 5,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rl-p03-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 1,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rl-p03-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 2,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rl-p03-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 3,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rl-p03-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 4,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rl-p03-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 5,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rl-p04-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 1,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rl-p04-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 2,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rl-p04-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 3,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rl-p04-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 4,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rl-p04-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 5,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rl-p05-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 1,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rl-p05-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 2,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rl-p05-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 3,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rl-p05-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 4,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rl-p05-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 5,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rl-p06-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 1,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rl-p06-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 2,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rl-p06-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 3,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rl-p06-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 4,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rl-p06-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 5,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rl-p07-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 1,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rl-p07-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 2,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rl-p07-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 3,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rl-p07-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 4,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rl-p07-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 5,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rl-p08-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 1,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rl-p08-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 2,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rl-p08-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 3,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rl-p08-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 4,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rl-p08-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 5,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rl-p09-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 1,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rl-p09-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 2,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rl-p09-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 3,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rl-p09-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 4,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rl-p09-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 5,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rl-p10-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 1,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rl-p10-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 2,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rl-p10-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 3,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rl-p10-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rl-p10-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 5,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rl-p11-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 1,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rl-p11-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 2,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rl-p11-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 3,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rl-p11-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 4,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rl-p11-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 5,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rl-p12-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 1,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rl-p12-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 2,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rl-p12-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 3,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rl-p12-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 4,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rl-p12-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 5,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rl-p13-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 1,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rl-p13-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 2,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rl-p13-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 3,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rl-p13-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 4,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rl-p13-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 5,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rl-p14-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rl-p14-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 2,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rl-p14-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 3,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rl-p14-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 4,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rl-p14-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 5,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rl-p15-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 1,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rl-p15-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 2,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rl-p15-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 3,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rl-p15-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 4,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rl-p15-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 5,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rl-p16-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rl-p16-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 2,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rl-p16-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 3,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rl-p16-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 4,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rl-p16-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 5,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rl-p17-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 1,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rl-p17-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 2,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rl-p17-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 3,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rl-p17-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 4,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rl-p17-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 5,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rl-p18-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 1,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rl-p18-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 2,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rl-p18-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 3,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rl-p18-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 4,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rl-p18-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 5,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rl-p19-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 1,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rl-p19-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 2,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rl-p19-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 3,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rl-p19-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rl-p19-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 5,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rl-p20-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 1,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rl-p20-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 2,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rl-p20-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 3,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rl-p20-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 4,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rl-p20-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 5,
+        "aiDetainPct": 25
+      }
+    },
+    "practice-1-low-rr": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "caseId": "PX",
+        "practice": true,
+        "progress": {
+          "n": 1,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 30
+      }
+    },
+    "practice-2-low-rr": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "caseId": "PY",
+        "practice": true,
+        "progress": {
+          "n": 2,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rr-p01-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 1,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rr-p01-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 2,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rr-p01-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 3,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rr-p01-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 4,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rr-p01-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 5,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rr-p02-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 1,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rr-p02-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 2,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rr-p02-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 3,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rr-p02-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 4,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rr-p02-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 5,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rr-p03-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 1,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rr-p03-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 2,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rr-p03-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 3,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rr-p03-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 4,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rr-p03-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 5,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rr-p04-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 1,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rr-p04-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 2,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rr-p04-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 3,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rr-p04-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 4,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rr-p04-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 5,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rr-p05-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 1,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rr-p05-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 2,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rr-p05-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 3,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rr-p05-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 4,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rr-p05-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 5,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rr-p06-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 1,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rr-p06-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 2,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rr-p06-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 3,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rr-p06-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 4,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rr-p06-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 5,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rr-p07-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 1,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rr-p07-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 2,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rr-p07-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 3,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rr-p07-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 4,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rr-p07-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 5,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rr-p08-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 1,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rr-p08-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 2,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rr-p08-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 3,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rr-p08-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 4,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rr-p08-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 5,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rr-p09-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 1,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rr-p09-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 2,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rr-p09-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 3,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rr-p09-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 4,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rr-p09-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 5,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rr-p10-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 1,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rr-p10-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 2,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rr-p10-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 3,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rr-p10-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rr-p10-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 5,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rr-p11-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 1,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rr-p11-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 2,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rr-p11-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 3,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rr-p11-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 4,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rr-p11-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 5,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rr-p12-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 1,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rr-p12-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 2,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rr-p12-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 3,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rr-p12-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 4,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rr-p12-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 5,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rr-p13-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 1,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rr-p13-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 2,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rr-p13-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 3,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rr-p13-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 4,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rr-p13-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 5,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rr-p14-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rr-p14-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 2,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rr-p14-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 3,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rr-p14-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 4,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rr-p14-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 5,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rr-p15-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 1,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rr-p15-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 2,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rr-p15-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 3,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rr-p15-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 4,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rr-p15-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 5,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rr-p16-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rr-p16-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 2,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rr-p16-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 3,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rr-p16-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 4,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rr-p16-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 5,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rr-p17-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 1,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rr-p17-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 2,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rr-p17-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 3,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-low-rr-p17-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 4,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rr-p17-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 5,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rr-p18-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 1,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rr-p18-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 2,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rr-p18-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 3,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rr-p18-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 4,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rr-p18-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 5,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rr-p19-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 1,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-low-rr-p19-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 2,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-low-rr-p19-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 3,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-low-rr-p19-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-low-rr-p19-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 5,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-low-rr-p20-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 1,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-low-rr-p20-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 2,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-low-rr-p20-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 3,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-low-rr-p20-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 4,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-low-rr-p20-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "low",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 5,
+        "aiDetainPct": 25
+      }
+    },
+    "instructions-high": {
+      "baseComponent": "intro-page",
+      "parameters": {
+        "page": "instructions",
+        "aiMode": "present",
+        "complexity": "high",
+        "decisionLayout": "split"
+      }
+    },
+    "debrief-high": {
+      "baseComponent": "intro-page",
+      "parameters": {
+        "page": "debrief",
+        "aiMode": "present"
+      }
+    },
+    "practice-1-high-rl": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "caseId": "PX",
+        "practice": true,
+        "progress": {
+          "n": 1,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 30
+      }
+    },
+    "practice-2-high-rl": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "caseId": "PY",
+        "practice": true,
+        "progress": {
+          "n": 2,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rl-p01-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 1,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rl-p01-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 2,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rl-p01-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 3,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rl-p01-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 4,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rl-p01-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 5,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rl-p02-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 1,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rl-p02-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 2,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rl-p02-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 3,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rl-p02-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 4,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rl-p02-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 5,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rl-p03-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 1,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rl-p03-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 2,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rl-p03-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 3,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rl-p03-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 4,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rl-p03-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 5,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rl-p04-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 1,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rl-p04-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 2,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rl-p04-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 3,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rl-p04-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 4,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rl-p04-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 5,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rl-p05-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 1,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rl-p05-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 2,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rl-p05-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 3,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rl-p05-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 4,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rl-p05-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 5,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rl-p06-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 1,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rl-p06-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 2,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rl-p06-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 3,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rl-p06-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 4,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rl-p06-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 5,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rl-p07-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 1,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rl-p07-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 2,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rl-p07-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 3,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rl-p07-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 4,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rl-p07-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 5,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rl-p08-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 1,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rl-p08-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 2,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rl-p08-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 3,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rl-p08-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 4,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rl-p08-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 5,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rl-p09-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 1,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rl-p09-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 2,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rl-p09-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 3,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rl-p09-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 4,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rl-p09-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 5,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rl-p10-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 1,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rl-p10-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 2,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rl-p10-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 3,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rl-p10-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rl-p10-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 5,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rl-p11-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 1,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rl-p11-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 2,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rl-p11-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 3,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rl-p11-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 4,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rl-p11-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 5,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rl-p12-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 1,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rl-p12-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 2,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rl-p12-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 3,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rl-p12-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 4,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rl-p12-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 5,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rl-p13-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 1,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rl-p13-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 2,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rl-p13-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 3,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rl-p13-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 4,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rl-p13-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 5,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rl-p14-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rl-p14-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 2,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rl-p14-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 3,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rl-p14-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 4,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rl-p14-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 5,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rl-p15-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 1,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rl-p15-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 2,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rl-p15-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 3,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rl-p15-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 4,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rl-p15-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 5,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rl-p16-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rl-p16-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 2,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rl-p16-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 3,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rl-p16-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 4,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rl-p16-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 5,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rl-p17-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 1,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rl-p17-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 2,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rl-p17-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 3,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rl-p17-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 4,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rl-p17-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 5,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rl-p18-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 1,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rl-p18-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 2,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rl-p18-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 3,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rl-p18-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 4,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rl-p18-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 5,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rl-p19-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 1,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rl-p19-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 2,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rl-p19-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 3,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rl-p19-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rl-p19-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 5,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rl-p20-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 1,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rl-p20-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 2,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rl-p20-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 3,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rl-p20-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 4,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rl-p20-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "left",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 5,
+        "aiDetainPct": 25
+      }
+    },
+    "practice-1-high-rr": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "caseId": "PX",
+        "practice": true,
+        "progress": {
+          "n": 1,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 30
+      }
+    },
+    "practice-2-high-rr": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "caseId": "PY",
+        "practice": true,
+        "progress": {
+          "n": 2,
+          "total": 2,
+          "label": "Practice case"
+        },
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rr-p01-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 1,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rr-p01-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 2,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rr-p01-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 3,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rr-p01-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 4,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rr-p01-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P01",
+        "aiGroup": 5,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rr-p02-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 1,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rr-p02-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 2,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rr-p02-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 3,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rr-p02-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 4,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rr-p02-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P02",
+        "aiGroup": 5,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rr-p03-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 1,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rr-p03-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 2,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rr-p03-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 3,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rr-p03-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 4,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rr-p03-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P03",
+        "aiGroup": 5,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rr-p04-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 1,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rr-p04-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 2,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rr-p04-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 3,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rr-p04-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 4,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rr-p04-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P04",
+        "aiGroup": 5,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rr-p05-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 1,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rr-p05-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 2,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rr-p05-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 3,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rr-p05-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 4,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rr-p05-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P05",
+        "aiGroup": 5,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rr-p06-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 1,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rr-p06-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 2,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rr-p06-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 3,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rr-p06-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 4,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rr-p06-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P06",
+        "aiGroup": 5,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rr-p07-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 1,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rr-p07-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 2,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rr-p07-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 3,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rr-p07-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 4,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rr-p07-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P07",
+        "aiGroup": 5,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rr-p08-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 1,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rr-p08-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 2,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rr-p08-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 3,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rr-p08-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 4,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rr-p08-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P08",
+        "aiGroup": 5,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rr-p09-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 1,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rr-p09-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 2,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rr-p09-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 3,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rr-p09-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 4,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rr-p09-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P09",
+        "aiGroup": 5,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rr-p10-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 1,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rr-p10-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 2,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rr-p10-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 3,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rr-p10-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rr-p10-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P10",
+        "aiGroup": 5,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rr-p11-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 1,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rr-p11-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 2,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rr-p11-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 3,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rr-p11-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 4,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rr-p11-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P11",
+        "aiGroup": 5,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rr-p12-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 1,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rr-p12-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 2,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rr-p12-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 3,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rr-p12-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 4,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rr-p12-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P12",
+        "aiGroup": 5,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rr-p13-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 1,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rr-p13-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 2,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rr-p13-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 3,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rr-p13-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 4,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rr-p13-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P13",
+        "aiGroup": 5,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rr-p14-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rr-p14-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 2,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rr-p14-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 3,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rr-p14-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 4,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rr-p14-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P14",
+        "aiGroup": 5,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rr-p15-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 1,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rr-p15-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 2,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rr-p15-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 3,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rr-p15-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 4,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rr-p15-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P15",
+        "aiGroup": 5,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rr-p16-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rr-p16-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 2,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rr-p16-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 3,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rr-p16-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 4,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rr-p16-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P16",
+        "aiGroup": 5,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rr-p17-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 1,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rr-p17-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 2,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rr-p17-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 3,
+        "aiDetainPct": 25
+      }
+    },
+    "trial-high-rr-p17-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 4,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rr-p17-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P17",
+        "aiGroup": 5,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rr-p18-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 1,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rr-p18-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 2,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rr-p18-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 3,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rr-p18-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 4,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rr-p18-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P18",
+        "aiGroup": 5,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rr-p19-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 1,
+        "aiDetainPct": 15
+      }
+    },
+    "trial-high-rr-p19-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 2,
+        "aiDetainPct": 30
+      }
+    },
+    "trial-high-rr-p19-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 3,
+        "aiDetainPct": 45
+      }
+    },
+    "trial-high-rr-p19-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "trial-high-rr-p19-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P19",
+        "aiGroup": 5,
+        "aiDetainPct": 75
+      }
+    },
+    "trial-high-rr-p20-g1": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 1,
+        "aiDetainPct": 85
+      }
+    },
+    "trial-high-rr-p20-g2": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 2,
+        "aiDetainPct": 70
+      }
+    },
+    "trial-high-rr-p20-g3": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 3,
+        "aiDetainPct": 55
+      }
+    },
+    "trial-high-rr-p20-g4": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 4,
+        "aiDetainPct": 40
+      }
+    },
+    "trial-high-rr-p20-g5": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "complexity": "high",
+        "releaseSide": "right",
+        "gaze": true,
+        "caseId": "P20",
+        "aiGroup": 5,
+        "aiDetainPct": 25
+      }
+    }
+  },
+  "sequence": {
+    "order": "fixed",
+    "components": [
+      "consent",
+      "device-check",
+      "$virtual-chinrest.sequences.full",
+      {
+        "id": "e3-condition",
+        "order": "latinSquare",
+        "numSamples": 1,
+        "components": [
+          {
+            "id": "condition-low-rl",
+            "order": "fixed",
+            "components": [
+              "instructions-low",
+              "tool-intro",
+              "practice-intro",
+              "practice-1-low-rl",
+              "practice-2-low-rl",
+              "start-cases",
+              "gaze-setup",
+              {
+                "id": "low-rl-ai-group",
+                "order": "latinSquare",
+                "numSamples": 1,
+                "components": [
+                  {
+                    "id": "low-rl-group-1",
+                    "order": "random",
+                    "components": [
+                      "trial-low-rl-p01-g1",
+                      "trial-low-rl-p02-g1",
+                      "trial-low-rl-p03-g1",
+                      "trial-low-rl-p04-g1",
+                      "trial-low-rl-p05-g1",
+                      "trial-low-rl-p06-g1",
+                      "trial-low-rl-p07-g1",
+                      "trial-low-rl-p08-g1",
+                      "trial-low-rl-p09-g1",
+                      "trial-low-rl-p10-g1",
+                      "trial-low-rl-p11-g1",
+                      "trial-low-rl-p12-g1",
+                      "trial-low-rl-p13-g1",
+                      "trial-low-rl-p14-g1",
+                      "trial-low-rl-p15-g1",
+                      "trial-low-rl-p16-g1",
+                      "trial-low-rl-p17-g1",
+                      "trial-low-rl-p18-g1",
+                      "trial-low-rl-p19-g1",
+                      "trial-low-rl-p20-g1"
+                    ]
+                  },
+                  {
+                    "id": "low-rl-group-2",
+                    "order": "random",
+                    "components": [
+                      "trial-low-rl-p01-g2",
+                      "trial-low-rl-p02-g2",
+                      "trial-low-rl-p03-g2",
+                      "trial-low-rl-p04-g2",
+                      "trial-low-rl-p05-g2",
+                      "trial-low-rl-p06-g2",
+                      "trial-low-rl-p07-g2",
+                      "trial-low-rl-p08-g2",
+                      "trial-low-rl-p09-g2",
+                      "trial-low-rl-p10-g2",
+                      "trial-low-rl-p11-g2",
+                      "trial-low-rl-p12-g2",
+                      "trial-low-rl-p13-g2",
+                      "trial-low-rl-p14-g2",
+                      "trial-low-rl-p15-g2",
+                      "trial-low-rl-p16-g2",
+                      "trial-low-rl-p17-g2",
+                      "trial-low-rl-p18-g2",
+                      "trial-low-rl-p19-g2",
+                      "trial-low-rl-p20-g2"
+                    ]
+                  },
+                  {
+                    "id": "low-rl-group-3",
+                    "order": "random",
+                    "components": [
+                      "trial-low-rl-p01-g3",
+                      "trial-low-rl-p02-g3",
+                      "trial-low-rl-p03-g3",
+                      "trial-low-rl-p04-g3",
+                      "trial-low-rl-p05-g3",
+                      "trial-low-rl-p06-g3",
+                      "trial-low-rl-p07-g3",
+                      "trial-low-rl-p08-g3",
+                      "trial-low-rl-p09-g3",
+                      "trial-low-rl-p10-g3",
+                      "trial-low-rl-p11-g3",
+                      "trial-low-rl-p12-g3",
+                      "trial-low-rl-p13-g3",
+                      "trial-low-rl-p14-g3",
+                      "trial-low-rl-p15-g3",
+                      "trial-low-rl-p16-g3",
+                      "trial-low-rl-p17-g3",
+                      "trial-low-rl-p18-g3",
+                      "trial-low-rl-p19-g3",
+                      "trial-low-rl-p20-g3"
+                    ]
+                  },
+                  {
+                    "id": "low-rl-group-4",
+                    "order": "random",
+                    "components": [
+                      "trial-low-rl-p01-g4",
+                      "trial-low-rl-p02-g4",
+                      "trial-low-rl-p03-g4",
+                      "trial-low-rl-p04-g4",
+                      "trial-low-rl-p05-g4",
+                      "trial-low-rl-p06-g4",
+                      "trial-low-rl-p07-g4",
+                      "trial-low-rl-p08-g4",
+                      "trial-low-rl-p09-g4",
+                      "trial-low-rl-p10-g4",
+                      "trial-low-rl-p11-g4",
+                      "trial-low-rl-p12-g4",
+                      "trial-low-rl-p13-g4",
+                      "trial-low-rl-p14-g4",
+                      "trial-low-rl-p15-g4",
+                      "trial-low-rl-p16-g4",
+                      "trial-low-rl-p17-g4",
+                      "trial-low-rl-p18-g4",
+                      "trial-low-rl-p19-g4",
+                      "trial-low-rl-p20-g4"
+                    ]
+                  },
+                  {
+                    "id": "low-rl-group-5",
+                    "order": "random",
+                    "components": [
+                      "trial-low-rl-p01-g5",
+                      "trial-low-rl-p02-g5",
+                      "trial-low-rl-p03-g5",
+                      "trial-low-rl-p04-g5",
+                      "trial-low-rl-p05-g5",
+                      "trial-low-rl-p06-g5",
+                      "trial-low-rl-p07-g5",
+                      "trial-low-rl-p08-g5",
+                      "trial-low-rl-p09-g5",
+                      "trial-low-rl-p10-g5",
+                      "trial-low-rl-p11-g5",
+                      "trial-low-rl-p12-g5",
+                      "trial-low-rl-p13-g5",
+                      "trial-low-rl-p14-g5",
+                      "trial-low-rl-p15-g5",
+                      "trial-low-rl-p16-g5",
+                      "trial-low-rl-p17-g5",
+                      "trial-low-rl-p18-g5",
+                      "trial-low-rl-p19-g5",
+                      "trial-low-rl-p20-g5"
+                    ]
+                  }
+                ]
+              },
+              "gaze-final",
+              "post-checks",
+              "$nasa-tlx.components.nasa-tlx",
+              "post-trust",
+              "$demographics.components.demographics",
+              "ai-use",
+              "debrief-low"
+            ]
+          },
+          {
+            "id": "condition-low-rr",
+            "order": "fixed",
+            "components": [
+              "instructions-low",
+              "tool-intro",
+              "practice-intro",
+              "practice-1-low-rr",
+              "practice-2-low-rr",
+              "start-cases",
+              "gaze-setup",
+              {
+                "id": "low-rr-ai-group",
+                "order": "latinSquare",
+                "numSamples": 1,
+                "components": [
+                  {
+                    "id": "low-rr-group-1",
+                    "order": "random",
+                    "components": [
+                      "trial-low-rr-p01-g1",
+                      "trial-low-rr-p02-g1",
+                      "trial-low-rr-p03-g1",
+                      "trial-low-rr-p04-g1",
+                      "trial-low-rr-p05-g1",
+                      "trial-low-rr-p06-g1",
+                      "trial-low-rr-p07-g1",
+                      "trial-low-rr-p08-g1",
+                      "trial-low-rr-p09-g1",
+                      "trial-low-rr-p10-g1",
+                      "trial-low-rr-p11-g1",
+                      "trial-low-rr-p12-g1",
+                      "trial-low-rr-p13-g1",
+                      "trial-low-rr-p14-g1",
+                      "trial-low-rr-p15-g1",
+                      "trial-low-rr-p16-g1",
+                      "trial-low-rr-p17-g1",
+                      "trial-low-rr-p18-g1",
+                      "trial-low-rr-p19-g1",
+                      "trial-low-rr-p20-g1"
+                    ]
+                  },
+                  {
+                    "id": "low-rr-group-2",
+                    "order": "random",
+                    "components": [
+                      "trial-low-rr-p01-g2",
+                      "trial-low-rr-p02-g2",
+                      "trial-low-rr-p03-g2",
+                      "trial-low-rr-p04-g2",
+                      "trial-low-rr-p05-g2",
+                      "trial-low-rr-p06-g2",
+                      "trial-low-rr-p07-g2",
+                      "trial-low-rr-p08-g2",
+                      "trial-low-rr-p09-g2",
+                      "trial-low-rr-p10-g2",
+                      "trial-low-rr-p11-g2",
+                      "trial-low-rr-p12-g2",
+                      "trial-low-rr-p13-g2",
+                      "trial-low-rr-p14-g2",
+                      "trial-low-rr-p15-g2",
+                      "trial-low-rr-p16-g2",
+                      "trial-low-rr-p17-g2",
+                      "trial-low-rr-p18-g2",
+                      "trial-low-rr-p19-g2",
+                      "trial-low-rr-p20-g2"
+                    ]
+                  },
+                  {
+                    "id": "low-rr-group-3",
+                    "order": "random",
+                    "components": [
+                      "trial-low-rr-p01-g3",
+                      "trial-low-rr-p02-g3",
+                      "trial-low-rr-p03-g3",
+                      "trial-low-rr-p04-g3",
+                      "trial-low-rr-p05-g3",
+                      "trial-low-rr-p06-g3",
+                      "trial-low-rr-p07-g3",
+                      "trial-low-rr-p08-g3",
+                      "trial-low-rr-p09-g3",
+                      "trial-low-rr-p10-g3",
+                      "trial-low-rr-p11-g3",
+                      "trial-low-rr-p12-g3",
+                      "trial-low-rr-p13-g3",
+                      "trial-low-rr-p14-g3",
+                      "trial-low-rr-p15-g3",
+                      "trial-low-rr-p16-g3",
+                      "trial-low-rr-p17-g3",
+                      "trial-low-rr-p18-g3",
+                      "trial-low-rr-p19-g3",
+                      "trial-low-rr-p20-g3"
+                    ]
+                  },
+                  {
+                    "id": "low-rr-group-4",
+                    "order": "random",
+                    "components": [
+                      "trial-low-rr-p01-g4",
+                      "trial-low-rr-p02-g4",
+                      "trial-low-rr-p03-g4",
+                      "trial-low-rr-p04-g4",
+                      "trial-low-rr-p05-g4",
+                      "trial-low-rr-p06-g4",
+                      "trial-low-rr-p07-g4",
+                      "trial-low-rr-p08-g4",
+                      "trial-low-rr-p09-g4",
+                      "trial-low-rr-p10-g4",
+                      "trial-low-rr-p11-g4",
+                      "trial-low-rr-p12-g4",
+                      "trial-low-rr-p13-g4",
+                      "trial-low-rr-p14-g4",
+                      "trial-low-rr-p15-g4",
+                      "trial-low-rr-p16-g4",
+                      "trial-low-rr-p17-g4",
+                      "trial-low-rr-p18-g4",
+                      "trial-low-rr-p19-g4",
+                      "trial-low-rr-p20-g4"
+                    ]
+                  },
+                  {
+                    "id": "low-rr-group-5",
+                    "order": "random",
+                    "components": [
+                      "trial-low-rr-p01-g5",
+                      "trial-low-rr-p02-g5",
+                      "trial-low-rr-p03-g5",
+                      "trial-low-rr-p04-g5",
+                      "trial-low-rr-p05-g5",
+                      "trial-low-rr-p06-g5",
+                      "trial-low-rr-p07-g5",
+                      "trial-low-rr-p08-g5",
+                      "trial-low-rr-p09-g5",
+                      "trial-low-rr-p10-g5",
+                      "trial-low-rr-p11-g5",
+                      "trial-low-rr-p12-g5",
+                      "trial-low-rr-p13-g5",
+                      "trial-low-rr-p14-g5",
+                      "trial-low-rr-p15-g5",
+                      "trial-low-rr-p16-g5",
+                      "trial-low-rr-p17-g5",
+                      "trial-low-rr-p18-g5",
+                      "trial-low-rr-p19-g5",
+                      "trial-low-rr-p20-g5"
+                    ]
+                  }
+                ]
+              },
+              "gaze-final",
+              "post-checks",
+              "$nasa-tlx.components.nasa-tlx",
+              "post-trust",
+              "$demographics.components.demographics",
+              "ai-use",
+              "debrief-low"
+            ]
+          },
+          {
+            "id": "condition-high-rl",
+            "order": "fixed",
+            "components": [
+              "instructions-high",
+              "tool-intro",
+              "practice-intro",
+              "practice-1-high-rl",
+              "practice-2-high-rl",
+              "start-cases",
+              "gaze-setup",
+              {
+                "id": "high-rl-ai-group",
+                "order": "latinSquare",
+                "numSamples": 1,
+                "components": [
+                  {
+                    "id": "high-rl-group-1",
+                    "order": "random",
+                    "components": [
+                      "trial-high-rl-p01-g1",
+                      "trial-high-rl-p02-g1",
+                      "trial-high-rl-p03-g1",
+                      "trial-high-rl-p04-g1",
+                      "trial-high-rl-p05-g1",
+                      "trial-high-rl-p06-g1",
+                      "trial-high-rl-p07-g1",
+                      "trial-high-rl-p08-g1",
+                      "trial-high-rl-p09-g1",
+                      "trial-high-rl-p10-g1",
+                      "trial-high-rl-p11-g1",
+                      "trial-high-rl-p12-g1",
+                      "trial-high-rl-p13-g1",
+                      "trial-high-rl-p14-g1",
+                      "trial-high-rl-p15-g1",
+                      "trial-high-rl-p16-g1",
+                      "trial-high-rl-p17-g1",
+                      "trial-high-rl-p18-g1",
+                      "trial-high-rl-p19-g1",
+                      "trial-high-rl-p20-g1"
+                    ]
+                  },
+                  {
+                    "id": "high-rl-group-2",
+                    "order": "random",
+                    "components": [
+                      "trial-high-rl-p01-g2",
+                      "trial-high-rl-p02-g2",
+                      "trial-high-rl-p03-g2",
+                      "trial-high-rl-p04-g2",
+                      "trial-high-rl-p05-g2",
+                      "trial-high-rl-p06-g2",
+                      "trial-high-rl-p07-g2",
+                      "trial-high-rl-p08-g2",
+                      "trial-high-rl-p09-g2",
+                      "trial-high-rl-p10-g2",
+                      "trial-high-rl-p11-g2",
+                      "trial-high-rl-p12-g2",
+                      "trial-high-rl-p13-g2",
+                      "trial-high-rl-p14-g2",
+                      "trial-high-rl-p15-g2",
+                      "trial-high-rl-p16-g2",
+                      "trial-high-rl-p17-g2",
+                      "trial-high-rl-p18-g2",
+                      "trial-high-rl-p19-g2",
+                      "trial-high-rl-p20-g2"
+                    ]
+                  },
+                  {
+                    "id": "high-rl-group-3",
+                    "order": "random",
+                    "components": [
+                      "trial-high-rl-p01-g3",
+                      "trial-high-rl-p02-g3",
+                      "trial-high-rl-p03-g3",
+                      "trial-high-rl-p04-g3",
+                      "trial-high-rl-p05-g3",
+                      "trial-high-rl-p06-g3",
+                      "trial-high-rl-p07-g3",
+                      "trial-high-rl-p08-g3",
+                      "trial-high-rl-p09-g3",
+                      "trial-high-rl-p10-g3",
+                      "trial-high-rl-p11-g3",
+                      "trial-high-rl-p12-g3",
+                      "trial-high-rl-p13-g3",
+                      "trial-high-rl-p14-g3",
+                      "trial-high-rl-p15-g3",
+                      "trial-high-rl-p16-g3",
+                      "trial-high-rl-p17-g3",
+                      "trial-high-rl-p18-g3",
+                      "trial-high-rl-p19-g3",
+                      "trial-high-rl-p20-g3"
+                    ]
+                  },
+                  {
+                    "id": "high-rl-group-4",
+                    "order": "random",
+                    "components": [
+                      "trial-high-rl-p01-g4",
+                      "trial-high-rl-p02-g4",
+                      "trial-high-rl-p03-g4",
+                      "trial-high-rl-p04-g4",
+                      "trial-high-rl-p05-g4",
+                      "trial-high-rl-p06-g4",
+                      "trial-high-rl-p07-g4",
+                      "trial-high-rl-p08-g4",
+                      "trial-high-rl-p09-g4",
+                      "trial-high-rl-p10-g4",
+                      "trial-high-rl-p11-g4",
+                      "trial-high-rl-p12-g4",
+                      "trial-high-rl-p13-g4",
+                      "trial-high-rl-p14-g4",
+                      "trial-high-rl-p15-g4",
+                      "trial-high-rl-p16-g4",
+                      "trial-high-rl-p17-g4",
+                      "trial-high-rl-p18-g4",
+                      "trial-high-rl-p19-g4",
+                      "trial-high-rl-p20-g4"
+                    ]
+                  },
+                  {
+                    "id": "high-rl-group-5",
+                    "order": "random",
+                    "components": [
+                      "trial-high-rl-p01-g5",
+                      "trial-high-rl-p02-g5",
+                      "trial-high-rl-p03-g5",
+                      "trial-high-rl-p04-g5",
+                      "trial-high-rl-p05-g5",
+                      "trial-high-rl-p06-g5",
+                      "trial-high-rl-p07-g5",
+                      "trial-high-rl-p08-g5",
+                      "trial-high-rl-p09-g5",
+                      "trial-high-rl-p10-g5",
+                      "trial-high-rl-p11-g5",
+                      "trial-high-rl-p12-g5",
+                      "trial-high-rl-p13-g5",
+                      "trial-high-rl-p14-g5",
+                      "trial-high-rl-p15-g5",
+                      "trial-high-rl-p16-g5",
+                      "trial-high-rl-p17-g5",
+                      "trial-high-rl-p18-g5",
+                      "trial-high-rl-p19-g5",
+                      "trial-high-rl-p20-g5"
+                    ]
+                  }
+                ]
+              },
+              "gaze-final",
+              "post-checks",
+              "$nasa-tlx.components.nasa-tlx",
+              "post-trust",
+              "$demographics.components.demographics",
+              "ai-use",
+              "debrief-high"
+            ]
+          },
+          {
+            "id": "condition-high-rr",
+            "order": "fixed",
+            "components": [
+              "instructions-high",
+              "tool-intro",
+              "practice-intro",
+              "practice-1-high-rr",
+              "practice-2-high-rr",
+              "start-cases",
+              "gaze-setup",
+              {
+                "id": "high-rr-ai-group",
+                "order": "latinSquare",
+                "numSamples": 1,
+                "components": [
+                  {
+                    "id": "high-rr-group-1",
+                    "order": "random",
+                    "components": [
+                      "trial-high-rr-p01-g1",
+                      "trial-high-rr-p02-g1",
+                      "trial-high-rr-p03-g1",
+                      "trial-high-rr-p04-g1",
+                      "trial-high-rr-p05-g1",
+                      "trial-high-rr-p06-g1",
+                      "trial-high-rr-p07-g1",
+                      "trial-high-rr-p08-g1",
+                      "trial-high-rr-p09-g1",
+                      "trial-high-rr-p10-g1",
+                      "trial-high-rr-p11-g1",
+                      "trial-high-rr-p12-g1",
+                      "trial-high-rr-p13-g1",
+                      "trial-high-rr-p14-g1",
+                      "trial-high-rr-p15-g1",
+                      "trial-high-rr-p16-g1",
+                      "trial-high-rr-p17-g1",
+                      "trial-high-rr-p18-g1",
+                      "trial-high-rr-p19-g1",
+                      "trial-high-rr-p20-g1"
+                    ]
+                  },
+                  {
+                    "id": "high-rr-group-2",
+                    "order": "random",
+                    "components": [
+                      "trial-high-rr-p01-g2",
+                      "trial-high-rr-p02-g2",
+                      "trial-high-rr-p03-g2",
+                      "trial-high-rr-p04-g2",
+                      "trial-high-rr-p05-g2",
+                      "trial-high-rr-p06-g2",
+                      "trial-high-rr-p07-g2",
+                      "trial-high-rr-p08-g2",
+                      "trial-high-rr-p09-g2",
+                      "trial-high-rr-p10-g2",
+                      "trial-high-rr-p11-g2",
+                      "trial-high-rr-p12-g2",
+                      "trial-high-rr-p13-g2",
+                      "trial-high-rr-p14-g2",
+                      "trial-high-rr-p15-g2",
+                      "trial-high-rr-p16-g2",
+                      "trial-high-rr-p17-g2",
+                      "trial-high-rr-p18-g2",
+                      "trial-high-rr-p19-g2",
+                      "trial-high-rr-p20-g2"
+                    ]
+                  },
+                  {
+                    "id": "high-rr-group-3",
+                    "order": "random",
+                    "components": [
+                      "trial-high-rr-p01-g3",
+                      "trial-high-rr-p02-g3",
+                      "trial-high-rr-p03-g3",
+                      "trial-high-rr-p04-g3",
+                      "trial-high-rr-p05-g3",
+                      "trial-high-rr-p06-g3",
+                      "trial-high-rr-p07-g3",
+                      "trial-high-rr-p08-g3",
+                      "trial-high-rr-p09-g3",
+                      "trial-high-rr-p10-g3",
+                      "trial-high-rr-p11-g3",
+                      "trial-high-rr-p12-g3",
+                      "trial-high-rr-p13-g3",
+                      "trial-high-rr-p14-g3",
+                      "trial-high-rr-p15-g3",
+                      "trial-high-rr-p16-g3",
+                      "trial-high-rr-p17-g3",
+                      "trial-high-rr-p18-g3",
+                      "trial-high-rr-p19-g3",
+                      "trial-high-rr-p20-g3"
+                    ]
+                  },
+                  {
+                    "id": "high-rr-group-4",
+                    "order": "random",
+                    "components": [
+                      "trial-high-rr-p01-g4",
+                      "trial-high-rr-p02-g4",
+                      "trial-high-rr-p03-g4",
+                      "trial-high-rr-p04-g4",
+                      "trial-high-rr-p05-g4",
+                      "trial-high-rr-p06-g4",
+                      "trial-high-rr-p07-g4",
+                      "trial-high-rr-p08-g4",
+                      "trial-high-rr-p09-g4",
+                      "trial-high-rr-p10-g4",
+                      "trial-high-rr-p11-g4",
+                      "trial-high-rr-p12-g4",
+                      "trial-high-rr-p13-g4",
+                      "trial-high-rr-p14-g4",
+                      "trial-high-rr-p15-g4",
+                      "trial-high-rr-p16-g4",
+                      "trial-high-rr-p17-g4",
+                      "trial-high-rr-p18-g4",
+                      "trial-high-rr-p19-g4",
+                      "trial-high-rr-p20-g4"
+                    ]
+                  },
+                  {
+                    "id": "high-rr-group-5",
+                    "order": "random",
+                    "components": [
+                      "trial-high-rr-p01-g5",
+                      "trial-high-rr-p02-g5",
+                      "trial-high-rr-p03-g5",
+                      "trial-high-rr-p04-g5",
+                      "trial-high-rr-p05-g5",
+                      "trial-high-rr-p06-g5",
+                      "trial-high-rr-p07-g5",
+                      "trial-high-rr-p08-g5",
+                      "trial-high-rr-p09-g5",
+                      "trial-high-rr-p10-g5",
+                      "trial-high-rr-p11-g5",
+                      "trial-high-rr-p12-g5",
+                      "trial-high-rr-p13-g5",
+                      "trial-high-rr-p14-g5",
+                      "trial-high-rr-p15-g5",
+                      "trial-high-rr-p16-g5",
+                      "trial-high-rr-p17-g5",
+                      "trial-high-rr-p18-g5",
+                      "trial-high-rr-p19-g5",
+                      "trial-high-rr-p20-g5"
+                    ]
+                  }
+                ]
+              },
+              "gaze-final",
+              "post-checks",
+              "$nasa-tlx.components.nasa-tlx",
+              "post-trust",
+              "$demographics.components.demographics",
+              "ai-use",
+              "debrief-high"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.4.4/src/parser/StudyConfigSchema.json",
+  "studyMetadata": {
+    "title": "Pretrial RealEye check",
+    "version": "pilot-3",
+    "authors": [
+      "[study authors]"
+    ],
+    "date": "2026-11-28",
+    "description": "RealEye accuracy check on the pretrial screen (live RealEye Webcam Eye Tracker Light Open 1.1.0, no video recorded): calibration (17), 4 validation blocks around 3 practice cases (split layout), a head move, a 3-dot quick check and a recalibration. See design/gaze_tracker_pilot.md.",
+    "organizations": [
+      "[organization]"
+    ]
+  },
+  "uiConfig": {
+    "contactEmail": "[contact]",
+    "logoPath": "revisitAssets/revisitLogoSquare.svg",
+    "withProgressBar": false,
+    "withSidebar": false,
+    "showTitleBar": false,
+    "nextOnEnter": false,
+    "autoDownloadStudy": false,
+    "windowEventDebounceTime": 16,
+    "studyEndMsg": "Thank you. Your responses have been recorded."
+  },
+  "studyRules": {
+    "devices": {
+      "allowed": [
+        "desktop"
+      ],
+      "blockedMessage": "This study can only be taken on a desktop or laptop computer with a webcam."
+    },
+    "inputs": {
+      "allowed": [
+        "mouse"
+      ],
+      "blockedMessage": "This study requires a mouse or trackpad."
+    }
+  },
+  "importedLibraries": [
+    "virtual-chinrest"
+  ],
+  "components": {
+    "consent": {
+      "type": "markdown",
+      "path": "pretrial-gaze-pilot/assets/consent.md",
+      "response": [
+        {
+          "id": "consent",
+          "prompt": "Do you agree to take part, including the webcam video recording?",
+          "type": "radio",
+          "options": [
+            "I agree",
+            "I do not agree"
+          ],
+          "required": true
+        }
+      ],
+      "nextButtonLocation": "belowStimulus"
+    },
+    "setup": {
+      "type": "questionnaire",
+      "response": [
+        {
+          "id": "glasses",
+          "prompt": "Are you wearing glasses right now?",
+          "type": "radio",
+          "options": [
+            "Yes",
+            "No (or contact lenses)"
+          ],
+          "required": true
+        },
+        {
+          "id": "pointer",
+          "prompt": "What are you using to move the pointer?",
+          "type": "radio",
+          "options": [
+            "Mouse",
+            "Trackpad / touchpad",
+            "Other"
+          ],
+          "required": true
+        },
+        {
+          "id": "camera",
+          "prompt": "Which camera will you use?",
+          "type": "radio",
+          "options": [
+            "Built-in laptop camera",
+            "External webcam"
+          ],
+          "required": true
+        },
+        {
+          "id": "light",
+          "prompt": "Where is the main light in your room?",
+          "type": "radio",
+          "options": [
+            "In front of me / overhead",
+            "Behind me (e.g. a window behind)",
+            "To one side",
+            "Not sure"
+          ],
+          "required": true
+        }
+      ]
+    },
+    "pilot-release-left": {
+      "type": "react-component",
+      "path": "pretrial-gaze-pilot/assets/GazePilot.tsx",
+      "parameters": {
+        "practiceCases": [
+          "P03",
+          "P10",
+          "P17"
+        ],
+        "releaseSide": "left",
+        "aiGroup": 1,
+        "driftCheckEvery": 1,
+        "recalibAboveDeg": 3,
+        "recalibAbovePx": 150,
+        "maxDriftRecalibs": 2
+      },
+      "response": [
+        {
+          "id": "pilot",
+          "prompt": "Pilot",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true
+        }
+      ],
+      "nextButtonLocation": "belowStimulus"
+    },
+    "pilot-release-right": {
+      "type": "react-component",
+      "path": "pretrial-gaze-pilot/assets/GazePilot.tsx",
+      "parameters": {
+        "practiceCases": [
+          "P03",
+          "P10",
+          "P17"
+        ],
+        "releaseSide": "right",
+        "aiGroup": 1,
+        "driftCheckEvery": 1,
+        "recalibAboveDeg": 3,
+        "recalibAbovePx": 150,
+        "maxDriftRecalibs": 2
+      },
+      "response": [
+        {
+          "id": "pilot",
+          "prompt": "Pilot",
+          "location": "belowStimulus",
+          "type": "reactive",
+          "hidden": true
+        }
+      ],
+      "nextButtonLocation": "belowStimulus"
+    }
+  },
+  "sequence": {
+    "order": "fixed",
+    "components": [
+      "consent",
+      "setup",
+      "$virtual-chinrest.sequences.full",
+      {
+        "id": "pilot",
+        "order": "latinSquare",
+        "numSamples": 1,
+        "components": [
+          "pilot-release-left",
+          "pilot-release-right"
+        ]
+      }
+    ]
+  }
+}

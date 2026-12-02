@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.4.4/src/parser/StudyConfigSchema.json",
   "studyMetadata": {
     "title": "Pretrial examples: A4 Transparency",
-    "version": "pretrial-2026-11-29",
+    "version": "pretrial-2026-12-01",
     "authors": [
       "[study authors]"
     ],
@@ -20,7 +20,7 @@
     "showTitleBar": false,
     "nextOnEnter": false,
     "autoDownloadStudy": false,
-    "studyEndMsg": "End of the examples.\n\n<a href=\"../experiments/\" style=\"display:inline-block;margin-top:12px;padding:10px 20px;border-radius:8px;background:#2b64b8;color:#ffffff;font-weight:600;text-decoration:none\">&larr; Back to all experiments</a>"
+    "studyEndMsg": "End of the examples.\n\n<a href=\"../experiments/index.html\" style=\"display:inline-block;margin-top:12px;padding:10px 20px;border-radius:8px;background:#2b64b8;color:#ffffff;font-weight:600;text-decoration:none\">&larr; Back to all experiments</a>"
   },
   "baseComponents": {
     "pretrial-trial": {
