@@ -496,30 +496,6 @@
         "aiGroup": 4,
         "aiDetainPct": 60
       }
-    },
-    "sc-a4-words-p14": {
-      "baseComponent": "pretrial-trial",
-      "parameters": {
-        "aiMode": "present",
-        "decisionLayout": "split",
-        "explanation": "words",
-        "caseId": "P14",
-        "openOnMount": true,
-        "aiGroup": 1,
-        "aiDetainPct": 70
-      }
-    },
-    "sc-a4-words-p19": {
-      "baseComponent": "pretrial-trial",
-      "parameters": {
-        "aiMode": "present",
-        "decisionLayout": "split",
-        "explanation": "words",
-        "caseId": "P19",
-        "openOnMount": true,
-        "aiGroup": 4,
-        "aiDetainPct": 60
-      }
     }
   },
   "sequence": {
@@ -562,9 +538,7 @@
       "sc-a4-wireframe-p14",
       "sc-a4-wireframe-p19",
       "sc-a4-inputs-p14",
-      "sc-a4-inputs-p19",
-      "sc-a4-words-p14",
-      "sc-a4-words-p19"
+      "sc-a4-inputs-p19"
     ]
   }
 }
