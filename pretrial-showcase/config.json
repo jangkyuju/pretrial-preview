@@ -7,7 +7,7 @@
       "[study authors]"
     ],
     "date": "2026-11-28",
-    "description": "Every level of the seven experiments on the two example cases, opened directly; shown by public/experiments/showcase.html (design preview, not for participants).",
+    "description": "Every level of the six experiments on the two example cases, opened directly; shown by public/experiments/showcase.html (design preview, not for participants).",
     "organizations": [
       "[organization]"
     ]
@@ -353,72 +353,48 @@
         "aiDetainPct": 60
       }
     },
-    "sc-a2-llm-p14": {
+    "sc-a2-paragraph-p14": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
         "decisionLayout": "split",
-        "aiOutput": "llm",
+        "aiOutput": "paragraph",
         "caseId": "P14",
         "openOnMount": true,
         "aiGroup": 1,
         "aiDetainPct": 70
       }
     },
-    "sc-a2-llm-p19": {
+    "sc-a2-paragraph-p19": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
         "decisionLayout": "split",
-        "aiOutput": "llm",
+        "aiOutput": "paragraph",
         "caseId": "P19",
         "openOnMount": true,
         "aiGroup": 4,
         "aiDetainPct": 60
       }
     },
-    "sc-a3-static-p14": {
+    "sc-a2-chat-p14": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
         "decisionLayout": "split",
-        "modality": "static",
+        "aiOutput": "chat",
         "caseId": "P14",
         "openOnMount": true,
         "aiGroup": 1,
         "aiDetainPct": 70
       }
     },
-    "sc-a3-static-p19": {
+    "sc-a2-chat-p19": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
         "decisionLayout": "split",
-        "modality": "static",
-        "caseId": "P19",
-        "openOnMount": true,
-        "aiGroup": 4,
-        "aiDetainPct": 60
-      }
-    },
-    "sc-a3-chat-p14": {
-      "baseComponent": "pretrial-trial",
-      "parameters": {
-        "aiMode": "present",
-        "decisionLayout": "split",
-        "modality": "chat",
-        "caseId": "P14",
-        "openOnMount": true,
-        "aiGroup": 1,
-        "aiDetainPct": 70
-      }
-    },
-    "sc-a3-chat-p19": {
-      "baseComponent": "pretrial-trial",
-      "parameters": {
-        "aiMode": "present",
-        "decisionLayout": "split",
-        "modality": "chat",
+        "aiOutput": "chat",
         "caseId": "P19",
         "openOnMount": true,
         "aiGroup": 4,
@@ -575,12 +551,10 @@
       "sc-a2-verdict-p19",
       "sc-a2-jev-p14",
       "sc-a2-jev-p19",
-      "sc-a2-llm-p14",
-      "sc-a2-llm-p19",
-      "sc-a3-static-p14",
-      "sc-a3-static-p19",
-      "sc-a3-chat-p14",
-      "sc-a3-chat-p19",
+      "sc-a2-paragraph-p14",
+      "sc-a2-paragraph-p19",
+      "sc-a2-chat-p14",
+      "sc-a2-chat-p19",
       "sc-a4-none-p14",
       "sc-a4-none-p19",
       "sc-a4-narrative-p14",

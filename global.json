@@ -10,10 +10,8 @@
     "pretrial-ex-e3",
     "pretrial-ex-a1",
     "pretrial-ex-a2",
-    "pretrial-ex-a3",
     "pretrial-ex-a4",
     "pretrial-e3",
-    "pretrial-a3",
     "pretrial-gaze-pilot",
     "pretrial-gaze-pilot-preview",
     "pretrial-showcase",
@@ -40,6 +38,7 @@
     "example-brush-interactions",
     "example-cleveland",
     "example-llm-chatbot",
+    "example-mvnv",
     "example-VLAT-adaptive",
     "library-adaptive-vlat",
     "library-beauvis",
@@ -101,17 +100,11 @@
     "pretrial-ex-a2": {
       "path": "pretrial-ex-a2/config.json"
     },
-    "pretrial-ex-a3": {
-      "path": "pretrial-ex-a3/config.json"
-    },
     "pretrial-ex-a4": {
       "path": "pretrial-ex-a4/config.json"
     },
     "pretrial-e3": {
       "path": "pretrial-e3/config.json"
-    },
-    "pretrial-a3": {
-      "path": "pretrial-a3/config.json"
     },
     "pretrial-gaze-pilot": {
       "path": "pretrial-gaze-pilot/config.json"
@@ -190,6 +183,9 @@
     },
     "example-cleveland": {
       "path": "example-cleveland/config.json"
+    },
+    "example-mvnv": {
+      "path": "example-mvnv/config.json"
     },
     "library-adaptive-vlat": {
       "path": "library-adaptive-vlat/config.json",

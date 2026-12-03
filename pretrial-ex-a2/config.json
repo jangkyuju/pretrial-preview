@@ -100,23 +100,45 @@
         "aiDetainPct": 60
       }
     },
-    "ex-llm-p14": {
+    "ex-paragraph-p14": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
         "decisionLayout": "split",
-        "aiOutput": "llm",
+        "aiOutput": "paragraph",
         "caseId": "P14",
         "aiGroup": 1,
         "aiDetainPct": 70
       }
     },
-    "ex-llm-p19": {
+    "ex-paragraph-p19": {
       "baseComponent": "pretrial-trial",
       "parameters": {
         "aiMode": "present",
         "decisionLayout": "split",
-        "aiOutput": "llm",
+        "aiOutput": "paragraph",
+        "caseId": "P19",
+        "aiGroup": 4,
+        "aiDetainPct": 60
+      }
+    },
+    "ex-chat-p14": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "aiOutput": "chat",
+        "caseId": "P14",
+        "aiGroup": 1,
+        "aiDetainPct": 70
+      }
+    },
+    "ex-chat-p19": {
+      "baseComponent": "pretrial-trial",
+      "parameters": {
+        "aiMode": "present",
+        "decisionLayout": "split",
+        "aiOutput": "chat",
         "caseId": "P19",
         "aiGroup": 4,
         "aiDetainPct": 60
@@ -131,8 +153,10 @@
       "ex-verdict-p19",
       "ex-jev-p14",
       "ex-jev-p19",
-      "ex-llm-p14",
-      "ex-llm-p19"
+      "ex-paragraph-p14",
+      "ex-paragraph-p19",
+      "ex-chat-p14",
+      "ex-chat-p19"
     ]
   }
 }

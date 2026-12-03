@@ -72,7 +72,7 @@
         "aiMode": "present",
         "aiGroup": 1,
         "aiDetainPct": 70,
-        "modality": "chat"
+        "aiOutput": "chat"
       }
     },
     "split-release-left": {
