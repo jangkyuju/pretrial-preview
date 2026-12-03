@@ -33,7 +33,7 @@
     .exp h3 { margin:0; font-size:19px; }
     .exp .body p { margin:4px 0 10px; color:var(--muted); font-size:15px; line-height:1.45; }
     .lvls { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
-    .lvl { font-size:13.5px; padding:3px 10px; border-radius:999px; border:1px solid var(--line); color:var(--ink2); background:#fff; cursor:pointer; font-family:inherit; }
+    .lvl { font-size:13.5px; padding:3px 10px; border-radius:999px; border:1px solid var(--line); color:var(--ink2); background:#fff; cursor:pointer; font-family:inherit; text-decoration:none; display:inline-block; }
     .lvl:hover { border-color:var(--blue); background:var(--blueSoft); }
     .lvl.control { border-color:var(--blue); color:var(--blue); font-weight:600; }
     .lvl span { margin-left:6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
@@ -57,7 +57,7 @@
     .flow li::before { content:counter(st); width:22px; height:22px; border-radius:50%; background:var(--blueSoft); color:var(--blue); font-weight:700; font-size:12.5px; display:flex; align-items:center; justify-content:center; }
     .flow li.gaze { border-color:#c9d8f2; background:#f3f7fe; }
     .flow li small { color:var(--muted); font-size:12.5px; }
-    .btn { display:inline-block; text-decoration:none; font-weight:600; font-size:14.5px; padding:7px 14px; border-radius:8px; border:1px solid var(--blue); color:var(--blue); background:#fff; cursor:pointer; font-family:inherit; }
+    .btn { display:inline-block; text-decoration:none; font-weight:600; font-size:14.5px; padding:7px 14px; border-radius:8px; border:1px solid var(--blue); color:var(--blue); background:#fff; cursor:pointer; font-family:inherit; text-decoration:none; display:inline-block; }
     .btn:hover { background:var(--blueSoft); }
     .btn.primary { background:var(--blue); color:#fff; }
     .btn.primary:hover { background:#22519a; }
@@ -111,83 +111,27 @@
 </head>
 <body>
   <header><span class="brand">Experiment Review</span>
-    <nav><a href="#stimuli">Stimuli map</a><a href="#experiments">Experiments</a><a href="#sessions">Session &amp; tracking</a></nav></header>
+    <nav><a href="#experiments">Experiments</a><a href="#sessions">Session &amp; tracking</a></nav></header>
   <main>
     <h1>Pretrial experiments</h1>
     <p class="lead">Six between-subjects experiments on a pretrial release / detain decision. Each one changes a single
       factor of the same Control screen and keeps every other factor at its Control level. <b>Examples</b> show every
       level of an experiment on two cases (one where the AI is right, one where it is wrong); <b>Full session</b> is the
       whole online study, from consent to debriefing, with 20 cases and eye tracking.</p>
-    <section class="sec" id="stimuli">
-      <h2><span>1</span>All stimuli on one map</h2>
-      <p>Choose the Control node or any level. The case screen on the right is the live study screen, so you can use
-        it.</p>
-      <div class="board" style="margin-top:14px">
-      <div class="tree" id="tree" role="group" aria-label="Experiments and their levels">
-        <div class="canvas" id="canvas"><svg id="svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
-        <div class="legend">
-          <span><i class="e"></i>Case information (E)</span>
-          <span><i class="a"></i>AI recommendation (A)</span>
-          <span><i></i>Control level: the same screen as the Control node</span>
-        </div>
-      </div>
-
-      <section class="viewer" aria-live="polite">
-        <div class="vhead">
-          <div>
-            <div class="crumb" id="crumb"></div>
-            <h2 id="title"></h2>
-            <p class="vdesc" id="desc"></p>
-          </div>
-          <div class="vctl">
-            <div class="vlinks">
-              <a class="open" id="open" target="_blank" rel="noopener">Open this screen in a new tab &#8599;</a>
-              <a class="run" id="run" target="_blank" rel="noopener"></a>
-            </div>
-          </div>
-        </div>
-        <div class="frame" id="frame"><iframe id="iframe" title="Case screen"></iframe></div>
-      </section>
-      </div>
-    </section>
-
     <section class="sec" id="experiments">
-      <h2><span>2</span>Experiments</h2>
-      <p>One row per experiment: its levels (choose one to see it on the map above), the example screens of every level,
+      <h2><span>1</span>Experiments</h2>
+      <p>One row per experiment, in the planned running order: its levels (choose one to open that screen in a new tab), the example screens of every level,
         and the full online session.</p>
       <div id="list"></div>
     </section>
 
     <section class="sec" id="sessions">
-      <h2><span>3</span>How a full session runs</h2>
+      <h2><span>2</span>How a full session runs</h2>
       <p>About 30 minutes, the same steps in every experiment. Each start draws one level and one Release side at random
         (balanced across participants), so open a full session again for another level. Every Full session link on
         this page starts a new participant. Eye tracking starts after the two practice cases, right before case 1.</p>
       <ol class="flow" id="flow"></ol>
-      <div class="track">
-        <article>
-          <h3>Mouse tracking</h3>
-          <p>Every case screen. A case opens with the <i>Open case</i> button at the centre of the window (one common
-            start point); Release and Detain sit at the two ends of the decision bar.</p>
-          <ul>
-            <li>the cursor path from <i>Open case</i> to the choice (for curvature measures such as AUC and MAD)</li>
-            <li>clicks, the option boxes, choices and changes of mind</li>
-            <li>time the cursor spends over each panel, the AI card and the decision bar</li>
-          </ul>
-          <p class="where">Saved in each case's answer (<code>trialData.mouse</code>).</p>
-        </article>
-        <article>
-          <h3>Eye tracking</h3>
-          <p>Full sessions, from case 1 to case 20, with RealEye on the webcam (live, in the browser; no video kept).</p>
-          <ul>
-            <li>before the cases: screen-size calibration, 17-dot calibration, 16-dot validation (passes at 4&deg;)</li>
-            <li>during: a 3-dot check before cases 6, 11 and 16, recalibration above 3&deg;, a break after case 10, and
-              the gaze at every click compared with the click</li>
-            <li>after the cases: a final validation; every gaze sample is saved with each case's time window</li>
-          </ul>
-          <p class="where">Not on the Examples and map screens. <a href="../pretrial-gaze-pilot/" target="_blank" rel="noopener">Open the RealEye accuracy check &#8599;</a></p>
-        </article>
-      </div>
+      <p style="margin-top:12px;color:var(--muted);font-size:14px">Mouse tracking runs on every case screen; eye tracking runs in full sessions only. <a href="../pretrial-gaze-pilot/" target="_blank" rel="noopener">Open the RealEye accuracy check &#8599;</a></p>
     </section>
 
     <footer>All experiments use the same 20 cases (ProPublica COMPAS data, Broward County 2013&ndash;14) and the same
@@ -205,225 +149,6 @@
         + '(on the dev server: /experiments/index.html).</p>';
       return;
     }
-    var NS = 'http://www.w3.org/2000/svg';
-    var svg = document.getElementById('svg');
-    var canvas = document.getElementById('canvas');
-    var state = { exp: null, level: null, kase: 'right' };
-
-    // ------------------------------------------------------------ layout
-    // Column spacing follows the measured label widths, so the map stays compact in its half of the page.
-    // render() runs again once the web font has loaded (the widths change).
-    var CHIP_H = 30, STEP = 38, R = 26, PAD = 13, TICK = 12;
-    var ROOT_X = 58, TOP = 92;
-    var root = null, chips = [];
-
-    function el(name, attrs, parent) {
-      var n = document.createElementNS(NS, name);
-      Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
-      (parent || svg).appendChild(n);
-      return n;
-    }
-    function text(str, attrs, parent) { var t = el('text', attrs, parent); t.textContent = str; return t; }
-    function measure(str, cls) {
-      var g = el('g', { class: cls === 'chiptext' ? 'chip' : '' });
-      var t = text(str, { class: cls === 'chiptext' ? '' : cls, x: -9999, y: -9999 }, g);
-      var w = t.getComputedTextLength();
-      svg.removeChild(g);
-      return w;
-    }
-    function clickable(g, label, fn) {
-      g.setAttribute('role', 'button');
-      g.setAttribute('tabindex', '0');
-      g.setAttribute('aria-label', label);
-      g.addEventListener('click', fn);
-      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
-    }
-
-    function render() {
-      svg.innerHTML = '';
-      chips = [];
-      var rows = D.groups.map(function (g) { return g.exps; });
-      var ncol = Math.max(rows[0].length, rows[1].length);
-      // per column: widest chip and widest experiment name over both rows
-      var chipW = [], nameW = [];
-      for (var i = 0; i < ncol; i += 1) {
-        chipW.push(0); nameW.push(0);
-        rows.forEach(function (row) {
-          var exp = row[i];
-          if (!exp) return;
-          nameW[i] = Math.max(nameW[i], measure(exp.name, 'ename'));
-          exp.levels.forEach(function (lv) {
-            chipW[i] = Math.max(chipW[i], measure(lv.label, 'chiptext') + 2 * PAD + (lv.control ? 16 : 0));
-          });
-        });
-      }
-      // branch names in two lines ("The case" / "information") to the left of the split
-      var labelLines = D.groups.map(function (g) {
-        var w = g.title.split(' ');
-        var cut = Math.ceil(w.length / 2);
-        return [w.slice(0, cut).join(' '), w.slice(cut).join(' ')];
-      });
-      var labelW = 0;
-      labelLines.forEach(function (ls) { ls.forEach(function (l) { labelW = Math.max(labelW, measure(l, 'rowlabel')); }); });
-      var SPLIT_X = Math.max(150, labelW + 26);
-      var xs = [Math.max(SPLIT_X + 36 + R, SPLIT_X + 18 + nameW[0] / 2)];
-      for (var j = 1; j < ncol; j += 1) {
-        xs.push(xs[j - 1] + Math.max(TICK + chipW[j - 1] + 20, (nameW[j - 1] + nameW[j]) / 2 + 18));
-      }
-      var W = xs[ncol - 1] + Math.max(TICK + chipW[ncol - 1], nameW[ncol - 1] / 2) + 8;
-      var maxTop = Math.max.apply(null, rows[0].map(function (e) { return e.levels.length; }));
-      var maxBot = Math.max.apply(null, rows[1].map(function (e) { return e.levels.length; }));
-      // vertical layout: at least the compact one; spread out to the panel's shape when the panel is taller
-      var step = STEP, gap = 64, top = TOP, ch = CHIP_H;
-      var Hmin = top + 2 * (R + 20) + (maxTop + maxBot) * step + gap + 8;
-      var box = canvas.getBoundingClientRect();
-      var H = Hmin;
-      if (box.width > 0 && box.height > 0) {
-        var target = W * (box.height / box.width);
-        if (target > Hmin) {
-          var extra = target - Hmin;
-          var n = maxTop + maxBot;
-          var dStep = Math.min(extra * 0.7 / n, 30);
-          step += dStep;
-          ch = Math.min(CHIP_H + dStep * 0.35, 38);
-          var rest = extra - dStep * n;
-          gap += rest * 0.55;
-          top += rest * 0.45;
-          H = target;
-        }
-      }
-      var BOT = top + R + 20 + maxTop * step + gap;
-      var MID = (top + BOT) / 2;
-      svg.setAttribute('viewBox', '0 0 ' + Math.ceil(W) + ' ' + Math.ceil(H));
-
-      // trunk: Control -> split -> upper and lower branch lines
-      var r = 14;
-      var endTop = xs[rows[0].length - 1] + R + 18;
-      var endBot = xs[rows[1].length - 1] + R + 18;
-      el('path', { class: 'trunk', d: 'M' + (ROOT_X + 30) + ' ' + MID + ' H' + (SPLIT_X - r)
-        + ' Q' + SPLIT_X + ' ' + MID + ' ' + SPLIT_X + ' ' + (MID - r) + ' V' + (top + r)
-        + ' Q' + SPLIT_X + ' ' + top + ' ' + (SPLIT_X + r) + ' ' + top + ' H' + endTop });
-      el('path', { class: 'trunk', d: 'M' + (SPLIT_X - r) + ' ' + MID
-        + ' Q' + SPLIT_X + ' ' + MID + ' ' + SPLIT_X + ' ' + (MID + r) + ' V' + (BOT - r)
-        + ' Q' + SPLIT_X + ' ' + BOT + ' ' + (SPLIT_X + r) + ' ' + BOT + ' H' + endBot });
-      // branch names beside the elbows, left of the split: below the upper elbow, above the lower one
-      labelLines[0].forEach(function (l, k) {
-        text(l, { class: 'rowlabel', x: SPLIT_X - 12, y: top + 18 + k * 16, 'text-anchor': 'end', fill: 'var(--blue)' });
-      });
-      labelLines[1].forEach(function (l, k) {
-        text(l, { class: 'rowlabel', x: SPLIT_X - 12, y: BOT - 22 + k * 16, 'text-anchor': 'end', fill: 'var(--amber)' });
-      });
-
-      // Control root
-      root = el('g', { class: 'root' });
-      el('circle', { cx: ROOT_X, cy: MID, r: 30 }, root);
-      text('C', { x: ROOT_X, y: MID, 'font-size': 21 }, root);
-      text('Control', { class: 'cap', x: ROOT_X, y: MID + 50 }, root);
-      text('shared by all 7', { class: 'cap2', x: ROOT_X, y: MID + 68 }, root);
-      clickable(root, 'Control screen', function () { select(null, null); });
-
-      D.groups.forEach(function (group, gi) {
-        var y = gi === 0 ? top : BOT;
-        var color = gi === 0 ? 'var(--blue)' : 'var(--amber)';
-        group.exps.forEach(function (exp, ei) {
-          var x = xs[ei];
-          var lastY = y + R + 20 + (exp.levels.length - 1) * step;
-          el('path', { class: 'twig', d: 'M' + x + ' ' + (y + R) + ' V' + lastY });
-          text(exp.name, { class: 'ename', x: x, y: y - 40, 'text-anchor': 'middle' });
-          var node = el('g', { class: 'node' });
-          el('circle', { cx: x, cy: y, r: R, stroke: color }, node);
-          text(exp.code, { x: x, y: y, fill: color }, node);
-          clickable(node, exp.code + ' ' + exp.name + ': first level', function () { select(exp, exp.levels[0]); });
-          exp.levels.forEach(function (lv, li) {
-            var cy = y + R + 20 + li * step;
-            el('path', { class: 'twig', d: 'M' + x + ' ' + cy + ' H' + (x + TICK) });
-            var g = el('g', { class: 'chip' });
-            el('rect', { x: x + TICK, y: cy - ch / 2, width: chipW[ei], height: ch, rx: ch / 2 }, g);
-            if (lv.control) el('circle', { class: 'ctl', cx: x + TICK + PAD + 4, cy: cy, r: 5 }, g);
-            text(lv.label, { x: x + TICK + PAD + (lv.control ? 16 : 0), y: cy }, g);
-            clickable(g, exp.code + ' ' + lv.label + (lv.control ? ' (Control level)' : ''), function () { select(exp, lv); });
-            chips.push({ g: g, exp: exp, lv: lv });
-          });
-        });
-      });
-    }
-
-    // ------------------------------------------------------------ viewer
-    var frame = document.getElementById('frame');
-    var iframe = document.getElementById('iframe');
-    // The case screen is designed for 1920 x 1080 without scrolling: draw it at that size and scale it down. A
-    // screen whose content is taller (e.g. E2 with 6 panels) gets a taller window, so nothing needs scrolling.
-    var BASE_W = 1920, BASE_H = 1080, frameH = BASE_H, measuring = null;
-    function fit() {
-      var scale = frame.clientWidth / BASE_W;
-      iframe.style.height = frameH + 'px';
-      iframe.style.transform = 'scale(' + scale + ')';
-      frame.style.aspectRatio = 'auto';
-      frame.style.height = Math.ceil(frameH * scale) + 'px';
-    }
-    function contentHeight() {
-      try {
-        var doc = iframe.contentDocument;
-        var scroller = doc && doc.querySelector('.pt-root');
-        return scroller ? scroller.scrollHeight : null;
-      } catch (e) { return null; }
-    }
-    // the study app renders after the page loads: check its height a few times, then stop
-    iframe.addEventListener('load', function () {
-      clearInterval(measuring);
-      var tries = 0;
-      measuring = setInterval(function () {
-        tries += 1;
-        var h = contentHeight();
-        if (h && h > frameH) { frameH = h; fit(); }
-        if (tries >= 16) clearInterval(measuring);
-      }, 250);
-    });
-    if (window.ResizeObserver) new ResizeObserver(fit).observe(frame); else window.addEventListener('resize', fit);
-    fit();
-
-    function select(exp, lv) {
-      state.exp = exp; state.level = lv;
-      show();
-    }
-    function show() {
-      var exp = state.exp, lv = state.level;
-      var comps = lv ? lv.comps : D.control.comps;
-      chips.forEach(function (c) { c.g.classList.toggle('sel', c.lv === lv); });
-      root.classList.toggle('sel', !lv || lv.control);
-      document.getElementById('crumb').textContent = exp ? exp.code + ' · ' + exp.name : 'Control';
-      document.getElementById('title').textContent = lv ? lv.label + (lv.control ? ' (Control)' : '') : 'Control screen';
-      document.getElementById('desc').textContent = exp ? exp.desc : D.control.desc;
-      var url = '../pretrial-showcase/reviewer-' + comps[state.kase];
-      if (iframe.getAttribute('src') !== url) { frameH = BASE_H; fit(); iframe.setAttribute('src', url); }
-      document.getElementById('open').href = url;
-      var run = document.getElementById('run');
-      if (exp && exp.full) {
-        run.textContent = 'Start the full ' + exp.code + ' session \u2197';
-        run.href = exp.full; run.className = 'run'; run.setAttribute('data-fresh', '');
-      } else {
-        run.textContent = exp ? 'Full session not built yet' : '';
-        run.removeAttribute('href'); run.removeAttribute('data-fresh'); run.className = 'run off';
-      }
-      var key = (exp ? exp.code.toLowerCase() + '-' + lv.id : 'control') + '-' + state.kase;
-      var h = location.hash.slice(1);
-      if (h !== key && (h === '' || KEY.test(h))) history.replaceState(null, '', '#' + key);
-    }
-
-    // deep link: #e1-text-right, #control-wrong
-    var KEY = /^(control|[ea]\d)-?(.*?)-(right|wrong)$/;
-    function fromHash() {
-      var m = location.hash.slice(1).match(KEY);
-      if (!m) return false;
-      state.kase = m[3];
-      state.exp = null; state.level = null;
-      D.groups.forEach(function (g) { g.exps.forEach(function (e) {
-        if (e.code.toLowerCase() !== m[1]) return;
-        var lv = e.levels.filter(function (l) { return l.id === m[2]; })[0];
-        if (lv) { state.exp = e; state.level = lv; }
-      }); });
-      return true;
-    }
     // ------------------------------------------------------------ full sessions
     var flow = document.getElementById('flow');
     D.flow.forEach(function (st) {
@@ -434,17 +159,23 @@
     });
     function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
     var list = document.getElementById('list');
-    D.groups.forEach(function (g, gi) {
+    // one list in the planned running order (2026-12-03); the colour still marks the branch (E blue, A amber)
+    var ORDER = ['A1', 'A2', 'E1', 'E2', 'A4', 'E3'];
+    var flat = [];
+    D.groups.forEach(function (g, gi) { g.exps.forEach(function (e) { flat.push({ e: e, gi: gi }); }); });
+    flat.sort(function (p, q) { return ORDER.indexOf(p.e.code) - ORDER.indexOf(q.e.code); });
+    flat.forEach(function (it, k) {
+      var e = it.e;
       var sec = document.createElement('section');
-      sec.className = 'group ' + (gi === 0 ? 'e' : 'a');
-      sec.innerHTML = '<h2>' + esc(g.title) + (gi === 0 ? ' (E1&ndash;E3)' : ' (A1&ndash;A4)') + '</h2>';
-      g.exps.forEach(function (e) {
+      sec.className = 'group ' + (it.gi === 0 ? 'e' : 'a');
+      sec.style.marginTop = k ? '10px' : '14px';
+      {
         var row = document.createElement('article');
         row.className = 'exp';
         var lvls = e.levels.map(function (l) {
-          return '<li><button type="button" class="lvl' + (l.control ? ' control' : '') + '" data-key="' + e.code.toLowerCase()
-            + '-' + l.id + '-right" title="Show this level on the map">' + esc(l.label) + (l.control ? '<span>Control</span>' : '')
-            + '</button></li>';
+          return '<li><a class="lvl' + (l.control ? ' control' : '') + '" data-fresh target="_blank" rel="noopener" href="../pretrial-showcase/reviewer-'
+            + l.comps.right + '" title="Open this screen in a new tab">' + esc(l.label) + (l.control ? '<span>Control</span>' : '')
+            + '</a></li>';
         }).join('');
         var full = e.full ? '<a class="btn" data-fresh href="' + e.full + '">Full session</a>'
           : '<span class="btn off" title="' + esc(e.notBuilt) + '">Full session: not built yet</span>';
@@ -452,17 +183,9 @@
           + esc(e.desc) + '</p><ul class="lvls">' + lvls + '</ul></div><div class="links"><a class="btn primary" href="'
           + e.examples + '">Examples <small>' + e.levels.length * 2 + ' screens</small></a>' + full + '</div>';
         sec.appendChild(row);
-      });
+      }
       list.appendChild(sec);
     });
-    // a level chip in the list opens that level on the map
-    list.addEventListener('click', function (ev) {
-      var btn = ev.target.closest && ev.target.closest('.lvl');
-      if (!btn) return;
-      location.hash = btn.dataset.key;
-      document.getElementById('stimuli').scrollIntoView({ behavior: 'smooth' });
-    });
-
     // A full session opened from this page always starts a new participant. Where the studies keep their data in the
     // browser (the public preview), reVISit resumes the study's last participant, who may have been created under an
     // older study config (for example one without the eye-tracking steps). Forgetting the study's current participant
@@ -504,21 +227,12 @@
       });
     });
 
-    window.addEventListener('hashchange', function () { if (fromHash()) show(); });
-    fromHash();
-    render();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { render(); show(); });
-    var lastBox = '';
-    if (window.ResizeObserver) {
-      new ResizeObserver(function () {
-        var r = canvas.getBoundingClientRect();
-        var key = Math.round(r.width) + 'x' + Math.round(r.height);
-        if (key === lastBox) return;
-        lastBox = key;
-        render(); show();
-      }).observe(canvas);
+    // ?screen=sc-...: open that showcase screen with a new participant (used by links from other pages, which cannot
+    // clear this site's stored participant themselves)
+    var want = /[?&]screen=(sc-[a-z0-9-]+)(?:&|$)/.exec(location.search);
+    if (want) {
+      forgetParticipant('pretrial-showcase/').then(function () { location.replace('../pretrial-showcase/reviewer-' + want[1]); });
     }
-    show();
   }());
   </script>
 </body>
