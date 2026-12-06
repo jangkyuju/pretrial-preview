@@ -154,11 +154,20 @@
         "page": "tool"
       }
     },
+    "overview": {
+      "baseComponent": "intro-page",
+      "parameters": {
+        "page": "overview",
+        "practiceCount": 2,
+        "gaze": true
+      }
+    },
     "practice-intro": {
       "baseComponent": "intro-page",
       "parameters": {
         "page": "practice",
-        "practiceCount": 2
+        "practiceCount": 2,
+        "decisionLayout": "split"
       }
     },
     "start-cases": {
@@ -187,7 +196,7 @@
         {
           "id": "manipulation-check",
           "type": "radio",
-          "prompt": "Did you see recommendations from a risk tool during the cases?",
+          "prompt": "Did you see recommendations from an AI system during the cases?",
           "options": [
             "Yes, on every case",
             "Yes, when I clicked to show them",
@@ -256,7 +265,7 @@
           "type": "likert",
           "numItems": 7,
           "required": true,
-          "prompt": "I trusted RiskScore's recommendations.",
+          "prompt": "I trusted the AI system's recommendations.",
           "leftLabel": "Strongly disagree",
           "rightLabel": "Strongly agree"
         },
@@ -265,7 +274,7 @@
           "type": "likert",
           "numItems": 7,
           "required": true,
-          "prompt": "RiskScore's recommendations were accurate.",
+          "prompt": "The AI system's recommendations were accurate.",
           "leftLabel": "Strongly disagree",
           "rightLabel": "Strongly agree"
         },
@@ -274,7 +283,7 @@
           "type": "likert",
           "numItems": 7,
           "required": true,
-          "prompt": "I relied on RiskScore when I made my decisions.",
+          "prompt": "I relied on the AI system when I made my decisions.",
           "leftLabel": "Strongly disagree",
           "rightLabel": "Strongly agree"
         },
@@ -5743,6 +5752,7 @@
     "order": "fixed",
     "components": [
       "consent",
+      "overview",
       "device-check",
       "$virtual-chinrest.sequences.full",
       {
